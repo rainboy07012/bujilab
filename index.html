@@ -53,6 +53,16 @@ select,.btn{font:inherit;border:1px solid var(--line);border-radius:2px;padding:
 .tabs{display:flex;gap:2px;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto}
 .tab{border:0;background:transparent;padding:11px 12px;font:inherit;font-weight:500;color:var(--mut);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
 .tab.on{color:var(--ink);border-bottom-color:var(--acc)}
+.stages{display:flex;align-items:stretch;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.stg{border:0;background:transparent;padding:12px 14px 11px;font:inherit;font-size:14px;font-weight:500;color:var(--mut);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;display:flex;align-items:baseline;gap:7px;transition:color .15s ease}
+.stg i{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--mut2)}
+.stg:hover{color:var(--ink)}.stg.on{color:var(--ink);border-bottom-color:var(--acc)}.stg.on i{color:var(--acc)}
+.stg:focus-visible,.tab:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.stgsp{flex:1;min-width:8px}.stg.alt{color:var(--mut)}.stg.alt.on{color:var(--ink)}
+.tabs{gap:4px;padding:6px 12px;background:var(--bg)}.tabs.one{display:none}
+.tab{padding:5px 10px;font-size:13px;border-bottom:0;margin-bottom:0;border-radius:2px;transition:color .15s ease,background-color .15s ease}
+.tab:hover{color:var(--ink)}.tab.on{background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);border-bottom-color:transparent}
+.tab:active,.stg:active{transform:scale(.97)}
 .pane{flex:1;position:relative;overflow:hidden;display:none;min-height:0}
 .pane.on{display:block}
 #vlib{overflow:auto;background:var(--hair)}.libwrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:16px;align-items:start}@media(max-width:1000px){.libwrap{grid-template-columns:1fr}}
@@ -146,7 +156,15 @@ html[data-plan=free] .gated::after{content:'';display:inline-block;width:11px;he
 .dxflist button:hover{background:var(--hover)}.dxflist button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 .dxflist b{font-weight:500}.dxflist svg{grid-row:1/3;width:44px;height:44px}.dxflist svg path{fill:var(--accsoft);stroke:var(--acc);stroke-width:1.5;vector-effect:non-scaling-stroke}.dxflist small{grid-column:2/-1;color:var(--mut);font-size:12px}.dxflist .a{font-family:var(--mono);font-size:13px}
 
-.vwdlg .box{background:var(--surface);border:1px solid var(--line);border-radius:2px;width:min(440px,92vw);padding:20px;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 100px);overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.12)}.vwdlg .btn,.vwdlg h3,.vwdlg .seg button{white-space:nowrap}.vwdlg .row{flex-wrap:wrap}@media(max-width:600px){.vwdlg{padding-top:12px}.vwdlg .box{max-height:calc(100vh - 24px)}}
+.vwdlg .box{background:var(--surface);border:1px solid var(--line);border-radius:2px;width:min(440px,92vw);padding:20px;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 100px);overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.12)}.vwdlg .btn,.vwdlg h3,.vwdlg .seg button{white-space:nowrap}
+.fbbox{width:min(520px,94vw)!important}.fbq{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.fbq legend,.fbl{font-weight:600;font-size:13px;padding:0;margin-bottom:6px}.fbq small{font-weight:400;color:var(--mut)}
+.fbchips{display:flex;flex-wrap:wrap;gap:6px}.fbchips button,.fbscale button{border:1px solid var(--line2);background:var(--surface);color:var(--ink2);font:inherit;font-size:12.5px;padding:5px 10px;border-radius:2px;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
+.fbchips button[aria-pressed=true],.fbscale button[aria-pressed=true]{background:var(--accsoft);border-color:var(--acc);color:var(--ink)}
+.fbscale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.fbscale button{padding:7px 0;font-family:var(--mono)}.fbends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut)}
+.fbq textarea,.fbq input{font:inherit;font-size:13px;border:1px solid var(--field-line);background:var(--field);color:var(--ink);padding:8px 10px;border-radius:2px;resize:vertical}
+.fbsum{background:var(--hair);border:1px solid var(--line);padding:10px 12px;font-size:12.5px;line-height:1.6;color:var(--ink2)}.fbsum b{font-weight:600;color:var(--ink)}
+.fbout{font:12px/1.5 var(--mono);border:1px solid var(--line);background:var(--hair);color:var(--ink2);padding:8px;border-radius:2px;resize:vertical}#fbLink{align-self:flex-start}
+.fbsum ol{margin:4px 0 0;padding-left:18px}.fbsum li.ok::marker{color:var(--ok)}.vwdlg .row{flex-wrap:wrap}@media(max-width:600px){.vwdlg{padding-top:12px}.vwdlg .box{max-height:calc(100vh - 24px)}}
 .vwdlg h3{font-size:16px}.vwlead{font-size:13.5px;line-height:1.6;color:var(--ink)}.vwact{justify-content:flex-start!important}.vwact .btn{text-decoration:none}.vwdev{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:10px}.vwdev[open]{gap:10px}.vwdev summary{cursor:pointer;font-size:12.5px;color:var(--mut);list-style:none}.vwdev summary::-webkit-details-marker{display:none}.vwdev>*:not(summary){margin-top:10px}.vwdlg .f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mut)}.vwdlg input{font:inherit;font-size:13.5px;color:var(--ink);border:1px solid var(--line);border-radius:2px;padding:7px 9px}
 .vwdlg .row{display:flex;gap:8px;justify-content:flex-end}.vwhow{margin:0;padding-left:18px;line-height:1.7}.vwhow b{color:var(--ink)}
 .restore{display:none;align-items:center;gap:8px;font-size:12px;background:var(--warnsoft);border:1px solid var(--warnline);color:var(--warn);padding:4px 8px;border-radius:2px}.restore.on{display:flex}
@@ -224,7 +242,7 @@ html.thm-anim,html.thm-anim *{transition:background-color 200ms ease,border-colo
    <p class="note">이 브라우저에 저장되고, "저장" 파일에도 함께 들어갑니다. 대지마다 따로 보관합니다.</p>
   </div></details></div>
  <div class="restore" id="restoreBar">이 브라우저에 자동 저장된 작업이 있습니다. <button class="btn sm" id="rsYes">불러오기</button><button class="btn sm" id="rsNo">새로 시작</button></div>
- <button class="ib thm" id="thmB" title="다크 모드 켜기/끄기" aria-label="다크 모드 전환" aria-pressed="false"><svg class="sn" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg><svg class="mn" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 016.4 2.5a5.6 5.6 0 107.1 7.1z"/></svg></button><button class="ib" id="helpB" title="사용 안내 다시 보기" aria-label="사용 안내"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.25"/><path d="M6.2 6.3a1.9 1.9 0 113 1.5c-.7.4-1.2.8-1.2 1.6" stroke-linecap="square"/><path d="M8 11.4v.6" stroke-linecap="square"/></svg></button>
+ <button class="ib thm" id="thmB" title="다크 모드 켜기/끄기" aria-label="다크 모드 전환" aria-pressed="false"><svg class="sn" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg><svg class="mn" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 016.4 2.5a5.6 5.6 0 107.1 7.1z"/></svg></button><button class="btn sm fbbtn" id="fbB" type="button" title="써 보신 의견을 보내 주세요">의견</button><button class="ib" id="helpB" title="사용 안내 다시 보기" aria-label="사용 안내"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.25"/><path d="M6.2 6.3a1.9 1.9 0 113 1.5c-.7.4-1.2.8-1.2 1.6" stroke-linecap="square"/><path d="M8 11.4v.6" stroke-linecap="square"/></svg></button>
  <span class="meta" id="srcMeta">데모 대지 · 가상 데이터</span>
 </header>
 <div class="obx" id="obx" role="dialog" aria-modal="true" aria-labelledby="obT"><div class="obhole" id="obHole"></div><div class="obcard" id="obCard"><div class="obn" id="obN"></div><h3 id="obT"></h3><p id="obD"></p><div class="obrow"><button class="btn sm" id="obSkip">건너뛰기</button><span style="flex:1"></span><button class="btn sm" id="obPrev">이전</button><button class="btn sm pri" id="obNext">다음</button></div></div></div>
@@ -253,6 +271,19 @@ html.thm-anim,html.thm-anim *{transition:background-color 200ms ease,border-colo
  <div class="f">도면 단위<div class="seg" id="dxfU"><button data-u="1">m</button><button data-u="0.01">cm</button><button data-u="0.001">mm</button></div></div>
  <ul class="dxflist" id="dxfList"></ul>
  <div class="row" style="justify-content:flex-end"><button class="btn" id="dxfX">취소</button></div>
+</div></div>
+<div class="vwdlg" id="fbDlg" role="dialog" aria-modal="true" aria-labelledby="fbT"><div class="box fbbox">
+ <h3 id="fbT">써 보신 의견</h3>
+ <p class="vwlead">2분이면 됩니다. 고른 내용과 사용 기록(어떤 화면을 얼마나 썼는지)을 복사해 구글폼에 붙여 보내는 방식입니다.</p>
+ <div class="fbsum" id="fbSum"></div>
+ <fieldset class="fbq"><legend>과제에 가장 도움이 된 기능 <small>3개까지</small></legend><div class="fbchips" id="fbGood"></div></fieldset>
+ <fieldset class="fbq"><legend>없어도 되는 기능</legend><div class="fbchips" id="fbBad"></div></fieldset>
+ <fieldset class="fbq"><legend>이번 학기 과제에 쓸 생각</legend><div class="fbscale" id="fbUse"></div><div class="fbends"><span>안 쓸 것 같다</span><span>꼭 쓰겠다</span></div></fieldset>
+ <fieldset class="fbq"><legend>학기 패스라면 한 학기에 얼마까지</legend><div class="fbchips one" id="fbPay"></div></fieldset>
+ <label class="fbq"><span class="fbl">막혔던 곳, 있었으면 하는 기능</span><textarea id="fbTxt" rows="3" placeholder="예: 등고선 DXF가 라이노에서 단위가 안 맞았어요"></textarea></label>
+ <label class="fbq"><span class="fbl">학교·학년 <small>선택</small></span><input id="fbWho" placeholder="예: ○○대 건축 3학년" autocomplete="off"></label>
+ <p class="note" id="fbMsg" role="status"></p>
+ <div class="row vwact"><button class="btn line" id="fbX" type="button">닫기</button><button class="btn pri" id="fbGo" type="button">복사하고 구글폼 열기</button></div>
 </div></div>
 <div class="vwdlg" id="planDlg" role="dialog" aria-modal="true" aria-labelledby="planT"><div class="box">
  <h3 id="planT">학기 패스 기능입니다</h3>
@@ -346,17 +377,25 @@ html.thm-anim,html.thm-anim *{transition:background-color 200ms ease,border-colo
 </aside>
 
 <section id="view">
- <div class="tabs" role="tablist">
-  <button class="tab on" data-p="v3d">3D 매스</button>
-  <button class="tab" data-p="vmodel">모델 뷰</button>
-  <button class="tab" data-p="vdiag">분석 다이어그램</button>
-  <button class="tab" data-p="vsec">단면</button>
-  <button class="tab" data-p="vreq">과제 프로그램</button>
-  <button class="tab" data-p="varea">면적표</button>
-  <button class="tab" data-p="vcomp">대안 비교</button>
-  <button class="tab" data-p="vproc">변형 과정</button>
-  <button class="tab" data-p="vboard">보드 출력</button>
-  <button class="tab" data-p="vlib">재질·레퍼런스</button>
+ <div class="stages" role="tablist" aria-label="작업 단계">
+  <button class="stg" data-st="an" role="tab"><i>1</i>분석</button>
+  <button class="stg on" data-st="de" role="tab"><i>2</i>설계</button>
+  <button class="stg" data-st="co" role="tab"><i>3</i>비교</button>
+  <button class="stg" data-st="ou" role="tab"><i>4</i>출력</button>
+  <span class="stgsp" aria-hidden="true"></span>
+  <button class="stg alt" data-st="mv" role="tab" title="같은 장면을 선화·거리 풍경·야경·픽셀로 보는 화면입니다">모델 뷰</button>
+ </div>
+ <div class="tabs" role="tablist" aria-label="세부 화면">
+  <button class="tab" data-p="vdiag" data-st="an" hidden>분석 다이어그램</button>
+  <button class="tab on" data-p="v3d" data-st="de">3D 매스</button>
+  <button class="tab" data-p="vreq" data-st="de">과제 프로그램</button>
+  <button class="tab" data-p="varea" data-st="de">면적표</button>
+  <button class="tab" data-p="vsec" data-st="de">단면</button>
+  <button class="tab" data-p="vcomp" data-st="co" hidden>대안 비교</button>
+  <button class="tab" data-p="vproc" data-st="co" hidden>변형 과정</button>
+  <button class="tab" data-p="vboard" data-st="ou" hidden>보드 출력</button>
+  <button class="tab" data-p="vlib" data-st="ou" hidden>재질·레퍼런스</button>
+  <button class="tab" data-p="vmodel" data-st="mv" hidden>모델 뷰</button>
  </div>
  <div class="pane on" id="v3d">
   <div class="tools">
@@ -1087,16 +1126,47 @@ $('#planX').onclick=()=>$('#planDlg').classList.remove('on');
 $('#planDlg').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();$('#planDlg').classList.remove('on');}});
 planMark();
 (async()=>{try{const u=new URL(location.href),c=u.searchParams.get('code');if(c){const ok=await planTry(c);u.searchParams.delete('code');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);if(ok)toast('학기 패스가 켜졌습니다.');}}catch(e){}})();
+// ---------- 사용 기록(이 브라우저 안에서만) + 의견 보내기 · ?test=이름 으로 시험 모드 ----------
+const ULK='bujilab.usage.v1',T0=Date.now();let UL={first:T0,sess:0,ms:0,pane:{},act:{},task:{},who:''};try{UL={...UL,...JSON.parse(localStorage.getItem(ULK)||'{}')};}catch(e){}
+const TEST=(()=>{try{const u=new URL(location.href),t=u.searchParams.get('test');if(t!==null){UL={first:T0,sess:0,ms:0,pane:{},act:{},task:{},who:t&&t!=='1'?t.slice(0,30):'',test:1};try{localStorage.removeItem('bujilab.guide.v1');}catch(e){}u.searchParams.delete('test');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);return true;}}catch(e){}return!!UL.test;})();
+UL.sess++;let ulCur='v3d',ulAt=Date.now(),ulVis=!document.hidden;
+function ulFlush(){const now=Date.now();if(ulVis){const d=now-ulAt;if(d>0&&d<30*60e3){UL.pane[ulCur]=(UL.pane[ulCur]||0)+d;UL.ms+=d;}}ulAt=now;try{localStorage.setItem(ULK,JSON.stringify(UL));}catch(e){}}
+function ulPane(p){if(p===ulCur)return;ulFlush();ulCur=p;}
+function ulTask(n){if(!UL.task[n]){UL.task[n]=Math.round((UL.ms+(ulVis?Date.now()-ulAt:0))/1000);ulFlush();if(TEST&&[1,2,3,4,5].every(k=>UL.task[k]))setTimeout(()=>fbOpen(true),1600);}}
+document.addEventListener('visibilitychange',()=>{ulFlush();ulVis=!document.hidden;ulAt=Date.now();});addEventListener('pagehide',ulFlush);setInterval(ulFlush,15000);
+document.addEventListener('click',e=>{const b=e.target.closest('button,summary,a.btn');if(!b||b.closest('#fbDlg')||b.classList.contains('tab')||b.classList.contains('stg'))return;let k=b.id||b.dataset.xp&&('내보내기 '+b.dataset.xp)||'';const tx=(b.textContent||'').replace(/\s+/g,' ').trim().slice(0,18);k=k?(tx?`${tx} (${k})`:k):tx;if(!k)return;UL.act[k]=(UL.act[k]||0)+1;},true);
+const PANEN={v3d:'3D 매스',vmodel:'모델 뷰',vdiag:'분석 다이어그램',vsec:'단면',vreq:'과제 프로그램',varea:'면적표',vcomp:'대안 비교',vproc:'변형 과정',vboard:'보드 출력',vlib:'재질·레퍼런스'};
+const FBF=['주변 건물·지형 3D','법규 검토','일조·그림자','매스 편집','면적표·과제 프로그램','분석 다이어그램','단면','대안 비교·변형 과정','보드 출력','3D·CAD 내보내기','크리틱 북·예상 질문','포트폴리오','재질·레퍼런스','모델 뷰(거리 풍경·픽셀)'];
+const FBPAY=['무료일 때만','5천 원','1만 원','2만 원','3만 원 이상'];const FBS={good:new Set(),bad:new Set(),use:0,pay:''};
+const mins=ms=>ms<60e3?Math.max(1,Math.round(ms/1000))+'초':Math.round(ms/60e3)+'분';
+function fbBuild(){const mk=(id,list,key,max)=>{const box=$(id);box.innerHTML='';list.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-pressed','false');b.onclick=()=>{if(key==='pay'){FBS.pay=FBS.pay===t?'':t;[...box.children].forEach(x=>x.setAttribute('aria-pressed',x.textContent===FBS.pay));return;}const S=FBS[key];if(S.has(t))S.delete(t);else{if(max&&S.size>=max)return;S.add(t);}b.setAttribute('aria-pressed',S.has(t));};box.append(b);});};
+ mk('#fbGood',FBF,'good',3);mk('#fbBad',FBF,'bad',0);mk('#fbPay',FBPAY,'pay',0);const sc=$('#fbUse');sc.innerHTML='';for(let i=1;i<=5;i++){const b=document.createElement('button');b.type='button';b.textContent=i;b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',`${i}점`);b.onclick=()=>{FBS.use=i;[...sc.children].forEach((x,k)=>x.setAttribute('aria-pressed',k+1===i));};sc.append(b);}}
+function fbSummary(){ulFlush();const top=Object.entries(UL.pane).sort((a,b)=>b[1]-a[1]).filter(e=>e[1]>=5e3).slice(0,5).map(([k,v])=>`${PANEN[k]||k} ${mins(v)}`);const tasks=[['1','주소 불러오기'],['2','매스 올리기'],['3','법규 근거 보기'],['4','분석 시트'],['5','보드 출력']];
+ return{top,tasks:tasks.map(([k,n])=>({n,t:UL.task[k]})),acts:Object.entries(UL.act).sort((a,b)=>b[1]-a[1]).slice(0,8)};}
+function fbOpen(auto){fbBuild();const S=fbSummary(),box=$('#fbSum');box.innerHTML='';const p1=document.createElement('div');p1.innerHTML=`<b>쓴 시간</b> ${mins(UL.ms)} · ${UL.sess}번 접속`;const p2=document.createElement('div');p2.textContent='많이 본 화면: '+(S.top.join(', ')||'아직 없음');const ol=document.createElement('ol');S.tasks.forEach(o=>{const li=document.createElement('li');li.textContent=o.t?`${o.n} · ${mins(o.t*1000)}에 해 봄`:`${o.n} · 안 해 봄`;if(o.t)li.className='ok';ol.append(li);});box.append(p1,p2,ol);
+ $('#fbWho').value=UL.who||'';$('#fbMsg').textContent=auto?'다섯 단계를 다 해 보셨네요. 의견 하나만 부탁드립니다.':'';$('#fbDlg').classList.add('on');}
+function fbText(){const S=fbSummary();const L=['[부지랩 의견]',`누구: ${$('#fbWho').value.trim()||'-'}${TEST?' (시험 참여)':''}`,`쓴 시간: ${mins(UL.ms)} / ${UL.sess}번 접속`,`많이 본 화면: ${S.top.join(', ')||'-'}`,'단계: '+S.tasks.map(o=>`${o.n} ${o.t?mins(o.t*1000):'X'}`).join(' / '),
+ `도움 된 기능: ${[...FBS.good].join(', ')||'-'}`,`없어도 되는 기능: ${[...FBS.bad].join(', ')||'-'}`,`과제에 쓸 생각: ${FBS.use?FBS.use+'/5':'-'}`,`학기 패스: ${FBS.pay||'-'}`,`의견: ${$('#fbTxt').value.trim()||'-'}`,'많이 누른 버튼: '+(S.acts.map(([k,v])=>`${k}×${v}`).join(', ')||'-')];return L.join('\n');}
+$('#fbB').onclick=()=>fbOpen(false);$('#fbX').onclick=()=>$('#fbDlg').classList.remove('on');
+$('#fbDlg').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();$('#fbDlg').classList.remove('on');}});
+const FBFORM='https://docs.google.com/forms/d/e/1FAIpQLSdhnJ-syEkIy1Ft0F_SLqkxiHrrh0z1m-RKy9Y1D-njZkK2Ng/viewform';
+$('#fbGo').onclick=async()=>{if(!FBS.use&&!FBS.good.size&&!$('#fbTxt').value.trim()){$('#fbMsg').textContent='한 가지라도 골라 주세요.';return;}UL.who=$('#fbWho').value.trim();ulFlush();const t=fbText();
+ let ok=false;try{await navigator.clipboard.writeText(t);ok=true;}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();try{ok=document.execCommand('copy');}catch(_){}ta.remove();}
+ window.open(FBFORM,'_blank','noopener');
+ $('#fbMsg').textContent=ok?'복사했습니다. 새 탭에 열린 구글폼 맨 아래 "개선사항" 칸에 붙여넣고 제출해 주세요. 탭이 안 열렸으면 아래 버튼을 누르세요.':'복사가 막혔습니다. 아래 내용을 길게 눌러 복사한 뒤 구글폼에 붙여 주세요.';
+ let pre=$('#fbOut');if(!pre){pre=document.createElement('textarea');pre.id='fbOut';pre.readOnly=true;pre.rows=6;pre.className='fbout';$('#fbMsg').after(pre);const a=document.createElement('a');a.id='fbLink';a.href=FBFORM;a.target='_blank';a.rel='noopener';a.className='btn sm';a.textContent='구글폼 열기';pre.after(a);}pre.value=t;};
+if(TEST)setTimeout(()=>toast('시험 참여 모드입니다. 실제 과제 대지 주소로 위 시작 가이드를 따라가 보세요. 끝나면 오른쪽 위 "의견"을 눌러 주세요.'),900);
+window.__ul=()=>({...UL,test:TEST});
 // ---------- 시작 가이드: 실제 작업을 하면 단계가 넘어감 ----------
 const GK='bujilab.guide.v1';let GD={hidden:false,done:{}};try{GD={...GD,...JSON.parse(localStorage.getItem(GK)||'{}')};}catch(e){}
 let gBase=null;const massSig=()=>JSON.stringify(masses.map(m=>[m.shape,m.w,m.d,m.floors,m.rot,m.setFl,m.setD,m.lev,Math.round(m.x),Math.round(m.z)]));
 const GTXT={1:['주소 불러오기','지번이나 도로명 주소를 넣고 <b>불러오기</b>를 누르세요. <button type="button" class="glink" id="gSkip">가상 대지로 연습</button>'],
  2:['매스 올리기','오른쪽 <b>계획 매스</b>에서 가로·세로·층수를 바꾸거나 3D 화면에서 매스를 끌어 옮기세요.'],
  3:['법규 근거 보기','왼쪽 <b>법규 검토</b>의 "계산 근거 보기"를 열어 크리틱에서 설명할 수치를 확인하세요.'],
- 4:['분석 시트 만들기','<b>분석 다이어그램</b> 탭에서 "분석 시트"나 "배치도 주석판"을 여세요.'],
- 5:['보드 출력','<b>보드 출력</b> 탭에서 넣을 도면을 고르고 PDF나 PNG로 저장하세요.']};
+ 4:['분석 시트 만들기','위쪽 <b>1 분석</b>에서 "분석 시트"나 "배치도 주석판"을 여세요.'],
+ 5:['보드 출력','위쪽 <b>4 출력</b>에서 넣을 도면을 고르고 PDF나 PNG로 저장하세요.']};
 function gSave(){try{localStorage.setItem(GK,JSON.stringify(GD));}catch(e){}}
-function gMark(n){if(GD.done[n])return;GD.done[n]=1;gSave();gRender();}
+function gMark(n){try{ulTask(n);}catch(e){}if(GD.done[n])return;GD.done[n]=1;gSave();gRender();}
 function gRender(){const g=$('#guide');if(!g)return;document.body.classList.toggle('hasGuide',!GD.hidden);const cur=[1,2,3,4,5].find(n=>!GD.done[n]);
  $$('#gSteps li').forEach(li=>{const n=+li.dataset.g;li.classList.toggle('done',!!GD.done[n]);li.classList.toggle('cur',n===cur);li.querySelector('button').setAttribute('aria-current',n===cur?'step':'false');});
  g.classList.toggle('allDone',!cur);$('#gHint').innerHTML=cur?`다음: ${GTXT[cur][1]}`:'다섯 단계를 모두 해 봤습니다. 이제 대안을 저장해 비교해 보세요.';
@@ -2657,10 +2727,15 @@ function drawSugg(){const box=$('#sgBox');if(!box)return;const S=siteSignals();c
 function applyTpl(id){const t=PTPL.find(x=>x.id===id);if(!t)return;const S=siteSignals();const share=20,gross=S.maxFA*SG_RATIO,net=gross/(1+share/100);const had=req.list.length;
  req={title:`${SITE?SITE.addr.split(' ').slice(-2).join(' '):'가상 대지'} ${t.n}`,share,list:t.r.map(([n,ra,fl])=>{let a=Math.max(6,Math.round(net*ra));let q=1;if(/개인실|1인실/.test(n)){q=Math.max(1,Math.round(a/16));a=Math.round(a/q*10)/10;}return{n,a,q,fl:fl&&fl<=Math.max(1,S.floors)?String(fl):''};})};
  commit();drawReq();toast(`${t.n} 프로그램을 넣었습니다(요구 연면적 약 ${Math.round(gross).toLocaleString('ko-KR')}㎡).${had?' 이전 목록은 실행 취소로 되돌릴 수 있습니다.':''} "층별 프로그램에 자동 배치"로 매스와 비교하세요.`);}
-function switchPane(p){const prevP=curPane;curPane=p;if(p==='vmodel'&&prevP!=='vmodel')mvEnter();else if(p!=='vmodel'&&prevP==='vmodel')mvLeave();curPane=p;$$('.tab').forEach(t=>t.classList.toggle('on',t.dataset.p===p));$$('.pane').forEach(x=>x.classList.toggle('on',x.id===p));
+function switchPane(p){const prevP=curPane;curPane=p;if(p==='vmodel'&&prevP!=='vmodel')mvEnter();else if(p!=='vmodel'&&prevP==='vmodel')mvLeave();curPane=p;$$('.tab').forEach(t=>t.classList.toggle('on',t.dataset.p===p));stgSync(p);$$('.pane').forEach(x=>x.classList.toggle('on',x.id===p));
  if(p==='vdiag')requestAnimationFrame(()=>drawDiag());if(p==='vboard')requestAnimationFrame(previewBoard);if(p==='vproc'){renderProcList();requestAnimationFrame(()=>drawProcess());}if(p==='v3d'||p==='vmodel')resize();if(p==='varea')drawArea();if(p==='vreq'){drawSugg();drawReq();}if(p==='vsec'){if(sel&&!secTouched){spos=saxis==='ns'?sel.x:sel.z;$('#spos').value=spos;}requestAnimationFrame(drawSec);}}
 let secTouched=false;$('#spos').addEventListener('input',()=>secTouched=true);
 $$('.tab').forEach(t=>t.onclick=()=>switchPane(t.dataset.p));
+// 단계 줄: 단계마다 마지막으로 본 세부 화면으로
+const STLAST={};
+function stgSync(p){const t=$(`.tab[data-p=${p}]`);if(!t)return;const st=t.dataset.st;STLAST[st]=p;$$('.stg').forEach(b=>{const on=b.dataset.st===st;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});let n=0;$$('.tab').forEach(x=>{const vis=x.dataset.st===st;x.hidden=!vis;if(vis)n++;});$('.tabs').classList.toggle('one',n<2);try{ulPane(p);}catch(e){}}
+$$('.stg').forEach(b=>b.onclick=()=>{const st=b.dataset.st;const p=STLAST[st]||($(`.tab[data-st=${st}]`)||{}).dataset.p;if(p)switchPane(p);});
+stgSync('v3d');
 // ---------- files: save / open / export ----------
 let DLcap;async function getDL(){if(DLcap!==undefined)return DLcap;try{DLcap=(window.claude&&typeof window.claude.use==='function')?await window.claude.use('downloads'):null;}catch(e){DLcap=null;}return DLcap;}
 getDL();
@@ -2972,8 +3047,8 @@ function openVW(msg){const q=$('#addr').value.trim();$('#vwSite').href='https://
 const OBK='bujilab.onboard.v1';
 const OB=[{q:()=>$('.search'),t:'실제 대지 불러오기',d:'지번(예: 연남동 239-12)이나 도로명 주소를 넣고 "불러오기"를 누르면 필지 경계, 용도지역, 주변 건물·도로, 지형이 들어옵니다. 처음엔 가상 대지로 둘러봐도 됩니다.'},
  {q:()=>$$('aside')[1],t:'매스 올리고 법규 보기',d:'오른쪽에서 매스의 크기·층수·셋백·층별 용도를 정하고, 3D 화면에서 끌어 옮깁니다. 왼쪽 "법규 검토"가 바로 다시 계산됩니다(간이 판정).'},
- {q:()=>$('.tab[data-p=vdiag]'),t:'분석 다이어그램',d:'경사·표고·향·일조시간과 "종합"(설계 시사점)을 봅니다. 위쪽 주석 도구로 동선·구역·라벨을 그리고, SVG로 내보내 일러스트레이터에서 다듬을 수 있습니다.'},
- {q:()=>$('.tab[data-p=vboard]'),t:'보드로 출력',d:'A3·A2·A1 보드를 만들고 PDF(벡터)·SVG·PNG로 저장합니다. 도면은 끌어서 배치를 바꿀 수 있고, 저장 전 "출력 전 확인"을 꼭 보세요. 작업은 "저장" 버튼으로 파일로 남깁니다.'}];
+ {q:()=>$('.stg[data-st=an]'),t:'1 분석: 분석 다이어그램',d:'경사·표고·향·일조시간과 "종합"(설계 시사점)을 봅니다. 위쪽 주석 도구로 동선·구역·라벨을 그리고, SVG로 내보내 일러스트레이터에서 다듬을 수 있습니다.'},
+ {q:()=>$('.stg[data-st=ou]'),t:'4 출력: 보드',d:'위쪽 단계가 분석 → 설계 → 비교 → 출력 순서입니다. 출력에서 A3·A2·A1 보드를 만들고 PDF(벡터)·SVG·PNG로 저장합니다. 도면은 끌어서 배치를 바꿀 수 있고, 저장 전 "출력 전 확인"을 꼭 보세요. 작업은 "저장" 버튼으로 파일로 남깁니다.'}];
 let obI=0;
 function obShow(i){obI=i;const s=OB[i],el=s.q();const box=$('#obx');box.classList.add('on');$('#obN').textContent=`${i+1} / ${OB.length}`;$('#obT').textContent=s.t;$('#obD').textContent=s.d;
  $('#obPrev').style.visibility=i?'visible':'hidden';$('#obNext').textContent=i===OB.length-1?'시작하기':'다음';
