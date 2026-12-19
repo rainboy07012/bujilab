@@ -2781,10 +2781,14 @@ $('#fileP').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new Fil
 function massBoxes(){const out=[];masses.forEach(m=>{const gs=groundStats(m),lv=gs.avg+m.lev;localParts(m).forEach((p,i)=>{const poly=[[p.x0,p.z0],[p.x1,p.z0],[p.x1,p.z1],[p.x0,p.z1]].map(q=>toWorld(m,q[0],q[1]));
   out.push({name:`${m.name.replace(/\s/g,'')}_${i+1}`,mass:m.name,poly,y0:p.f0===0?Math.min(gs.min,lv):lv+p.f0*FH,y1:lv+p.f1*FH});});});return out;}
 function ctxBoxes(){return CTXP.filter(c=>cropKeep(c)).map((c,i)=>{const poly=c.poly;const g=poly.map(q=>G(q[0],q[1]));const avg=g.reduce((a,b)=>a+b)/g.length;return{name:'ctx_'+(i+1),poly,y0:Math.min(...g),y1:avg+c.h};});}
-function boxFaces(b){const n=b.poly.length,B=b.poly.map(q=>[q[0],b.y0,q[1]]),T=b.poly.map(q=>[q[0],b.y1,q[1]]);const f=[];
+// 바깥을 향하도록 면 방향을 뒤집음(라이노·스케치업에서 뒤집힌 면으로 보이던 문제)
+function boxFaces(...a){return boxFaces0(...a).map(f=>f.slice().reverse());}
+function boxFaces0(b){const n=b.poly.length,B=b.poly.map(q=>[q[0],b.y0,q[1]]),T=b.poly.map(q=>[q[0],b.y1,q[1]]);const f=[];
  if(n===4)f.push([B[3],B[2],B[1],B[0]],[T[0],T[1],T[2],T[3]]);else{const tri=THREE.ShapeUtils.triangulateShape(b.poly.map(q=>new THREE.Vector2(q[0],q[1])),[]);tri.forEach(([i,j,k])=>f.push([B[k],B[j],B[i]],[T[i],T[j],T[k]]));}
  for(let i=0;i<n;i++){const j=(i+1)%n;f.push([B[i],B[j],T[j],T[i]]);}return f;}
-function terrainQuads(ext=60,st=2){const q=[];const cp=cropPoly();if(cp)ext=Math.max(ext,CROP.size/2+st);for(let x=-ext;x<ext;x+=st)for(let z=-ext;z<ext;z+=st){if(cp&&!pip(x+st/2,z+st/2,cp))continue;const P=[[x,z],[x+st,z],[x+st,z+st],[x,z+st]].map(p=>[p[0],G(p[0],p[1]),p[1]]);q.push(P);}return q;}
+// 바깥을 향하도록 면 방향을 뒤집음(라이노·스케치업에서 뒤집힌 면으로 보이던 문제)
+function terrainQuads(...a){return terrainQuads0(...a).map(f=>f.slice().reverse());}
+function terrainQuads0(ext=60,st=2){const q=[];const cp=cropPoly();if(cp)ext=Math.max(ext,CROP.size/2+st);for(let x=-ext;x<ext;x+=st)for(let z=-ext;z<ext;z+=st){if(cp&&!pip(x+st/2,z+st/2,cp))continue;const P=[[x,z],[x+st,z],[x+st,z+st],[x,z+st]].map(p=>[p[0],G(p[0],p[1]),p[1]]);q.push(P);}return q;}
 // --- DXF (R12, meters; DXF X=east, Y=north, Z=up)
 const fx=v=>(Math.abs(v)<1e-9?0:+v).toFixed(4);
 function dxfDoc(layers,ents){const L=['0','SECTION','2','HEADER','9','$ACADVER','1','AC1009','9','$INSUNITS','70','6','0','ENDSEC','0','SECTION','2','TABLES','0','TABLE','2','LAYER','70',String(layers.length)];
