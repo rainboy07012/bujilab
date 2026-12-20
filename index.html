@@ -37,6 +37,8 @@ select,.btn{font:inherit;border:1px solid var(--line);border-radius:2px;padding:
 .btn:hover{border-color:var(--line2)}.btn.pri{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}.btn.sm{padding:3px 7px;font-size:12px}
 .btn:focus-visible,select:focus-visible,input:focus-visible,.ib:focus-visible,.seg button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .note{font-size:11.5px;color:var(--mut);line-height:1.55}
+.pill.go{cursor:pointer;text-decoration:underline;text-underline-offset:2px}.pill.go:hover{filter:brightness(.95)}.pill.go:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.flag.ok{background:var(--accsoft);color:var(--acc);border-color:transparent}
 .flag{font-size:11px;color:var(--warn);background:var(--warnsoft);border:1px solid var(--warnline);padding:1px 6px;border-radius:2px;text-transform:none;letter-spacing:0;font-weight:500}
 .metric{margin:8px 0 12px}.metric .top{display:flex;justify-content:space-between;margin-bottom:5px}
 .metric .top span:last-child{font-family:var(--mono);font-weight:500}
@@ -331,7 +333,7 @@ html.thm-anim,html.thm-anim *{transition:background-color 200ms ease,border-colo
 <main>
 <aside>
  <div class="sec">
-  <h3>대지 정보 <span class="flag">조례 확인 필요</span><button class="btn sm" id="demoSite" style="display:none;margin-left:auto">데모 대지로</button></h3>
+  <h3>대지 정보 <span class="flag" id="ordFlag">조례 확인 필요</span><button class="btn sm" id="demoSite" style="display:none;margin-left:auto">데모 대지로</button></h3>
   <div class="kv">대지면적 <b id="siteA">300.0 ㎡</b></div>
   <div class="kv sub2" id="siteA2" style="display:none"></div>
   <div class="kv sub2" id="siteJ" style="display:none"></div>
@@ -1065,10 +1067,12 @@ function regStatus(M,pk,plan){const it=[];
  {const cap=parkCap();it.push({k:'park',st:plan===null||plan===''||plan===undefined?'rev':+plan<pk.total?'bad':cap===null?'rev':cap<+plan?'bad':'ok',cap});}
  {const cap=FLOOR_CAP[zoneKey()];if(cap){const mf=Math.max(0,...masses.map(m=>m.floors));it.push({k:'flr',st:mf<=cap?'ok':'bad',cap,mf});}}
  it.push({k:'ord',st:SITE&&((SITE.ovl&&SITE.ovl.some(o=>o.st==='hit'))||(SITE.ned&&/개발제한구역/.test((SITE.ned.z1||'')+(SITE.ned.z2||''))))?'rev':'nv'});
- const nb=it.filter(i=>i.st==='bad').length,nr=it.filter(i=>i.st==='rev'||i.st==='nv').length;
- return{items:it,overall:nb?'bad':nr?'rev':'ok',nb,nr};}
+ const nb=it.filter(i=>i.st==='bad').length,ni=it.filter(i=>i.st==='rev'&&(i.k==='land'||i.k==='park')).length,nr=it.filter(i=>i.st==='rev').length;
+ return{items:it,overall:nb?'bad':nr?'rev':'ok',nb,nr,ni};}
+const rsLabel=RS=>RS.nb?`위반 ${RS.nb}건`:RS.nr?[RS.ni?`입력 필요 ${RS.ni}건`:'',RS.nr-RS.ni?`확인 필요 ${RS.nr-RS.ni}건`:''].filter(Boolean).join(' · '):'간이 충족';
 const legal=M=>regStatus(M,{total:M.pkTotal||0},M.pkPlan).nb===0;
 function pill(el,ok,txt){el.className='pill'+(ok===null?' na':ok?'':' bad');el.textContent=txt;}
+function goInput(id){if(id==='pL'){if(curPane!=='v3d')switchPane('v3d');const b=$('#mode button[data-m=land]');if(b)b.click();toast('3D 화면에서 조경 구역을 클릭해 그리세요. 더블클릭하면 닫힙니다.');}else{const i=$('#pkIn');i.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>i.focus(),250);}}
 function spill(el,st,txt){el.className='pill '+({ok:'',bad:'bad',rev:'rev',nv:'nv',na:'na'}[st]);el.textContent=txt||ST[st];}
 function renderBasis(M,pk,RS){const L=$('#basisL');if(!L)return;const S_=k=>ST[RS.items.find(i=>i.k===k).st];const src=zone.ord?zone.ord+` (법정 ${zone.law.b}% · ${zone.law.f}%)`:'국토계획법 시행령 상한';
  const li=[];
@@ -1095,11 +1099,12 @@ function updateUI(){
  $('#aB').textContent=f1(M.ba)+' ㎡';$('#aF').textContent=f1(M.fa)+' ㎡';$('#hMax').textContent=M.hmax.toFixed(1)+' m';
  const pk=parkingReq();const RS=regStatus(M,pk,pkPlan);const S_=k=>RS.items.find(i=>i.k===k).st;
  {const fi=RS.items.find(i=>i.k==='flr');$('#flrRow').style.display=fi?'':'none';if(fi){spill($('#pFl'),fi.st);$('#flrWhy').textContent=`${zone.n} ${fi.cap}층 이하 (국토계획법 시행령 ${UMAT_SRC[zoneKey()]})`;}}
- spill($('#pBF'),S_('bf'));spill($('#pS'),S_('sun'));spill($('#pE'),S_('edge'));spill($('#pL'),S_('land'));spill($('#pK'),S_('park'));
+ spill($('#pBF'),S_('bf'));spill($('#pS'),S_('sun'));spill($('#pE'),S_('edge'));spill($('#pL'),S_('land'),S_('land')==='rev'?'입력 필요':'');spill($('#pK'),S_('park'),S_('park')==='rev'?(pkPlan===null?'입력 필요':'배치 확인'):'');
+ ['pL','pK'].forEach(id=>{const el=$('#'+id),need=el.textContent==='입력 필요';el.classList.toggle('go',need);el.tabIndex=need?0:-1;el.setAttribute('role',need?'button':'status');el.title=need?(id==='pL'?'눌러서 조경 구역 그리기':'눌러서 계획 주차대수 입력'):'';});
  $('#lsV').textContent=M.ls.req?(M.ls.plan>0?`계획 ${f1(M.ls.plan)} / 필요 ${f1(M.ls.req)}㎡`:`필요 ${f1(M.ls.req)}㎡ · 조경 구역을 그려주세요`):M.ls.note;
  {const cap=parkCap();$('#pkV').textContent=`법정 ${pk.total}대 (계산값 ${pk.raw.toFixed(2)})`+(pkPlan===null?' · 계획 대수 입력 필요':` · 계획 ${pkPlan}대`)+(cap===null?' · 배치 확인 필요(주석 구역 이름에 "주차")':` · 구역에 ${cap}대 배치 가능(간이)`);}
  renderBasis(M,pk,RS);
- spill($('#pAll'),RS.overall,RS.nb?`위반 ${RS.nb}건`:RS.overall==='rev'?`검토 필요 ${RS.nr}건`:'간이 충족');
+ spill($('#pAll'),RS.overall,rsLabel(RS));ordFlagUpd();
  if(envG)envG.visible=$('#envT').checked&&!!zone.sun;syncVF();
  if(sel){const gs=groundStats(sel),lv=gs.avg+sel.lev;$('#gAvg').textContent=`EL ${sgn(gs.avg)} m`;$('#gBur').textContent=Math.max(0,gs.max-lv).toFixed(2)+' m';$('#gExp').textContent=Math.max(0,lv-gs.min).toFixed(2)+' m';}
  if(curPane==='vdiag')drawDiag();if(curPane==='varea')drawArea();if(curPane==='vsec')drawSec();if(curPane==='vreq'&&!document.activeElement?.closest?.('#reqRows'))drawReq();}
@@ -1238,10 +1243,20 @@ $$('#shape button').forEach(b=>b.onclick=()=>{if(!sel)return;sel.shape=b.dataset
 $('#addM').onclick=()=>{const bb=bbox(effPlot());const m=makeMass({x:Math.round((bb.x0+bb.x1)/2)+3,z:Math.round((bb.z0+bb.z1)/2)+2,w:6,d:6,floors:2});select(m);updateUI();commit();toast('매스를 추가했습니다. 드래그해서 옮겨보세요.');};
 $('#delM').onclick=()=>{if(!sel)return;drop(sel.grp);clearLabels(sel);masses=masses.filter(m=>m!==sel);sel=masses[0]||null;if(sel)select(sel);else renderList();updateUI();commit();};
 // 지자체 도시계획조례(건폐율·용적률 %). 실제 주소가 해당 시·도이면 법정 상한 대신 적용
-const ORD={'서울':{nm:'서울시 도시계획조례','1j':[50,100],'2j':[40,120],'1':[60,150],'2':[60,200],'3':[50,250],'jj':[60,400],'js':[60,1000],'sg':[60,800],'gs':[60,600],'ys':[60,600],'jg':[60,400],'ig':[60,200],'jn':[20,50]}};
-function ordFor(k){if(!SITE||!SITE.addr)return null;const c=Object.keys(ORD).find(c=>SITE.addr.trim().startsWith(c));return c&&ORD[c][k]?{nm:ORD[c].nm,b:ORD[c][k][0],f:ORD[c][k][1]}:null;}
+const ORD={'서울':{nm:'서울시 도시계획조례','1j':[50,100],'2j':[40,120],'1':[60,150],'2':[60,200],'3':[50,250],'jj':[60,400],'js':[60,1000],'sg':[60,800],'gs':[60,600],'ys':[60,600],'jg':[60,400],'ig':[60,200],'jn':[20,50]},
+ '부산':{nm:'부산시 도시계획조례','1':[60,180],'2':[60,220],'3':[50,300],'jj':[60,400],'sg':[60,1000],'gs':[60,700],'jg':[70,400]},
+ '인천':{nm:'인천시 도시계획조례','1':[60,200],'2':[60,250],'3':[50,300],'jj':[60,500],'sg':[70,1000],'gs':[70,700],'jg':[70,400]},
+ '대구':{nm:'대구시 도시계획조례','1':[60,200],'2':[60,220],'3':[50,250],'jj':[60,400],'sg':[70,1000],'gs':[70,800],'jg':[70,400]},
+ '대전':{nm:'대전시 도시계획조례','1':[60,150],'2':[60,200],'3':[50,250],'jj':[60,400],'sg':[70,1100],'gs':[60,700],'jg':[70,400]},
+ '광주광역시':{nm:'광주시 도시계획조례','1':[60,150],'2':[60,220],'3':[50,250],'jj':[60,400],'sg':[60,1000],'gs':[60,700],'jg':[70,400]},
+ '울산':{nm:'울산시 도시계획조례','1':[60,150],'2':[60,200],'3':[50,300],'jj':[70,500],'sg':[70,1200],'gs':[60,700],'jg':[70,400]},
+ '세종':{nm:'세종시 도시계획조례','1':[60,200],'2':[60,250],'3':[50,300],'jj':[70,400],'sg':[80,1100],'gs':[70,700],'jg':[70,400]}};
+const ordCity=()=>{if(!SITE||!SITE.addr)return null;const a=SITE.addr.trim();return Object.keys(ORD).find(c=>a.startsWith(c))||null;};
+function ordFor(k){const c=ordCity();return c&&ORD[c][k]?{nm:ORD[c].nm,b:ORD[c][k][0],f:ORD[c][k][1]}:null;}
+function ordFlagUpd(){const o=zone&&zone.ord?{nm:zone.ord,b:zone.b,f:zone.f}:null;const fl=$('#ordFlag');if(fl){const t=o?o.nm.replace(' 도시계획조례','')+' 조례 적용':SITE?'조례 확인 필요':'가상 대지 · 법정 상한';fl.textContent=t;fl.classList.toggle('ok',!!o);fl.title=o?`${o.nm}의 ${zone.n} 기준(건폐율 ${o.b}% · 용적률 ${o.f}%)을 적용했습니다. 지구단위계획이 있으면 그 기준이 우선합니다.`:SITE?'이 지역·용도지역의 조례 값은 아직 들어 있지 않아 국토계획법 상한으로 계산합니다. 시·군 도시계획조례를 확인하세요.':'가상 대지는 국토계획법 상한으로 계산합니다.';}}
 function setZone(k){const L=ZONES[k],o=ordFor(k);zone=o?{...L,k,b:o.b,f:o.f,law:{b:L.b,f:L.f},ord:o.nm}:{...L,k};$('#zone').value=k;
- $('#lims').innerHTML=`${zone.b}% · ${zone.f}%`+(o?`<br><small style="font-weight:400;color:#6b7280">${o.nm} (법정 ${L.b}% · ${L.f}%)</small>`:'');const w=$('#bfWhy');if(w)w.textContent=o?o.nm+' 기준':'국토계획법 상한 기준(조례 별도)';}
+ $('#lims').innerHTML=`${zone.b}% · ${zone.f}%`+(o?`<br><small style="font-weight:400;color:#6b7280">${o.nm} (법정 ${L.b}% · ${L.f}%)</small>`:'');const w=$('#bfWhy');if(w)w.textContent=o?o.nm+' 기준':'국토계획법 상한 기준(조례 별도)';ordFlagUpd();}
+['pL','pK'].forEach(id=>{const el=$('#'+id);el.addEventListener('click',()=>{if(el.classList.contains('go'))goInput(id);});el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&el.classList.contains('go')){e.preventDefault();goInput(id);}});});
 $('#zone').onchange=e=>{setZone(e.target.value);updateUI();commit();};
 $('#terr').onchange=e=>{terrKey=e.target.value;buildTerrain();buildPlot();masses.forEach(build);updateUI();commit();toast(e.target.selectedOptions[0].text+' 지형으로 바꿨습니다.');};
 $('#pkIn').onchange=e=>{const v=e.target.value.trim();pkPlan=v===''?null:Math.max(0,Math.round(+v));e.target.value=pkPlan??'';updateUI();commit();};
@@ -1777,7 +1792,7 @@ function renderSlots(){AB=altBest();const nF=slots.filter(Boolean).length;
    <div class="kv">연면적 <b style="${hiB('fa',i)}">${f1(M.fa)} ㎡</b></div><div class="kv">최고높이 <b style="${hiB('h',i)}">${M.hmax.toFixed(1)} m</b></div><div class="kv">주차 <b>${s.pk}대</b></div>
    ${s.env?`<div class="kv">외부공간 <b style="${hiB('out',i)}">${f1(s.env.out)} ㎡</b></div><div class="kv" title="주변 건물과 계획 매스 그림자를 함께 계산">외부공간 중 동지 일조 4h+ <b style="${hiB('sun',i)}">${f1(s.env.sun4)} ㎡ (${fmtPct(s.env.sun4,s.env.out)})</b></div>
    <div class="kv" title="동지 12시, 계획 매스 그림자 중 대지 밖 면적">이웃에 드리우는 그림자 <b style="${hiB('nb',i)}">${f1(s.env.nb)} ㎡</b></div><div class="kv">경사 15%+ 위 건축면적 <b style="${hiB('steep',i)}">${f1(s.env.steep)} ㎡</b></div>`:''}
-   <div class="kv">법규 ${(()=>{const r=regStatus(M,{total:M.pkTotal||0},M.pkPlan);return r.nb?`<span class="pill bad">위반 ${r.nb}건</span>`:r.nr?`<span class="pill rev" title="위반은 없지만 확인 필요·미검토 항목이 남아 있음">위반 0 · 확인 ${r.nr}건</span>`:'<span class="pill">간이 충족</span>';})()}</div>
+   <div class="kv">법규 ${(()=>{const r=regStatus(M,{total:M.pkTotal||0},M.pkPlan);return `<span class="pill ${r.nb?'bad':r.nr?'rev':''}" title="${r.nb?'':r.nr?'위반은 없지만 입력·확인할 항목이 남아 있음':''}">${r.nb?rsLabel(r):r.nr?'위반 0 · '+rsLabel(r):'간이 충족'}</span>`;})()}</div>
    <div style="display:flex;gap:6px;margin-top:4px"><button class="btn" style="flex:1">불러오기</button><button class="btn">비우기</button></div>`;
    const [lb,cb]=d.querySelectorAll('button');lb.onclick=()=>{restore(s.state);commit();switchPane('v3d');toast(L+'안을 불러왔습니다.');};cb.onclick=()=>{slots[i]=null;renderSlots();};}
   $('#slots').appendChild(d);});}
@@ -2037,7 +2052,7 @@ function renderBoard(dpi,vec,o={}){
  [['대지면적',f1(M.A)+' ㎡'],['용도지역',zone.n],['건축면적 (건폐율)',`${f1(M.ba)} ㎡ (${M.bcr.toFixed(1)}%)`],['연면적 (용적률)',`${f1(M.fa)} ㎡ (${M.far.toFixed(1)}%)`],['규모 · 최고높이',`지상 ${Math.max(0,...masses.map(q=>q.floors))}층 · ${M.hmax.toFixed(1)}m`],['조경 (계획 / 법정)',`${f1(M.ls.plan)} / ${f1(M.ls.req)} ㎡`],['주차 (계획 / 법정)',`${pkPlan??'-'} / ${pk.total}대`]].forEach(r=>row(r[0],r[1]));
  ry+=5*s;sec('법규 검토 (자동)');
  const LB={flr:'층수 제한',bf:'건폐율 · 용적률',sun:'정북 일조사선',edge:'대지 경계 · 건축선',land:'조경면적',park:'주차대수',ord:'조례 · 지구단위계획'};const COL={ok:'#1f8a4c',bad:'#c8372d',rev:'#8a5a00',nv:'#6b7280',na:'#6b7280'};
- RS.items.forEach(it=>row(LB[it.k]+(it.k==='park'&&pkPlan!==null?(it.cap==null?' (배치 미확인)':` (구역 ${it.cap}대)`):''),ST[it.st],COL[it.st]));row('종합',RS.nb?`위반 ${RS.nb}건`:RS.overall==='rev'?`검토 필요 ${RS.nr}건`:'간이 충족',COL[RS.overall]);
+ RS.items.forEach(it=>row(LB[it.k]+(it.k==='park'&&pkPlan!==null?(it.cap==null?' (배치 미확인)':` (구역 ${it.cap}대)`):''),ST[it.st],COL[it.st]));row('종합',rsLabel(RS),COL[RS.overall]);
  c.font=font(400,3.6);c.fillStyle='#8a9099';c.fillText('간이 충족 = 부지랩 간이 계산상 충족. 인허가 검토가 아니며 조례·지구단위계획은 별도 확인',mm(rx),mm(ry+3*s));ry+=5*s;
  ry+=5*s;sec('지형 분석 · 경사');
  const TS=terrainStats('slope');TS.T.classes.forEach((cl,i)=>{c.fillStyle=cl.c;c.fillRect(mm(rx),mm(ry+1*s),mm(4*s),mm(4*s));const sv=rx;rx+=5*s;const keepRW=RW;row(cl.n,`${f1(TS.A[i])}㎡ ${fmtPct(TS.A[i],TS.tot)}`);rx=sv;});
