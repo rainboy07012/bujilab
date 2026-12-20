@@ -103,6 +103,18 @@ label.tg{display:flex;align-items:center;gap:5px;cursor:pointer;user-select:none
 #akind{height:30px;font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:2px;background:var(--surface);padding:0 6px}
 #memoIn{position:absolute;display:none;font:inherit;font-size:13px;padding:5px 8px;border:1.5px solid var(--bad);border-radius:2px;width:200px;z-index:3;background:var(--surface)}
 #vcomp,#varea,#vreq{overflow:auto;padding:16px}
+.cfrow{display:flex;justify-content:flex-end;margin:2px 0 6px}
+.altctl{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:-4px 0 12px;font-size:12px;color:var(--mut)}.altctl .fbchips{display:inline-flex;flex-wrap:wrap;gap:4px}.altctl .fbchips button{font-size:11.5px;padding:2px 8px}
+.altw{font-size:12.5px;margin:-4px 0 12px;padding:8px 10px;background:var(--accsoft);border-radius:2px}.altw:empty{display:none}
+.alttbl{overflow:auto;margin:0 0 14px}.alttbl[hidden]{display:none}.alttbl table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}.alttbl th,.alttbl td{padding:6px 10px 6px 0;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.alttbl th{color:var(--mut);font-weight:500}.alttbl td.best{color:var(--ok);font-weight:600}.alttbl td.worst{color:var(--bad)}
+.slot textarea.amemo{width:100%;min-height:44px;font:inherit;font-size:12px;resize:vertical}
+.critlog{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}.critlog h4{font-size:14px;font-weight:600;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.critlog h4 .note{font-weight:400}
+.crform{display:grid;grid-template-columns:150px 1fr;gap:6px 8px;margin:10px 0 12px;max-width:760px}.crform textarea{grid-column:1/-1;font:inherit;min-height:52px}.crform .row{grid-column:1/-1}
+.crlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-width:760px}.crlist:empty::before{content:'아직 기록이 없습니다. 크리틱이 끝나면 받은 코멘트를 적어 두세요.';color:var(--mut);font-size:12.5px}
+.crlist li{border:1px solid var(--line);border-radius:2px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:13px}.crlist .crh{display:flex;gap:8px;align-items:center;color:var(--mut);font-size:12px}.crlist .crh .btn{margin-left:auto}
+.crlist .crt{white-space:pre-wrap;line-height:1.5}.crlist .seg button{font-size:11.5px;padding:2px 8px}.crlist input{font:inherit;font-size:12.5px;width:100%}
+.crlist li.done{border-left:3px solid var(--ok)}.crlist li.todo{border-left:3px solid var(--acc)}.crlist li.hold{border-left:3px solid var(--mut)}
+.btpl{display:flex;flex-direction:column;gap:6px;padding-bottom:10px;margin-bottom:4px;border-bottom:1px solid var(--line)}.btpl .row{flex-wrap:wrap;gap:6px}.btpl input{min-width:0;flex:1}
 .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .slot{background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:12px;display:flex;flex-direction:column;gap:6px;min-height:260px}
 .slot h4{display:flex;justify-content:space-between;align-items:center;font-size:13px;gap:6px}
@@ -283,6 +295,11 @@ html.thm-anim,html.thm-anim *{transition:background-color 200ms ease,border-colo
  <div class="f">도면 단위<div class="seg" id="dxfU"><button data-u="1">m</button><button data-u="0.01">cm</button><button data-u="0.001">mm</button></div></div>
  <ul class="dxflist" id="dxfList"></ul>
  <div class="row" style="justify-content:flex-end"><button class="btn" id="dxfX">취소</button></div>
+</div></div>
+<div class="vwdlg" id="rdxDlg" role="dialog" aria-modal="true" aria-labelledby="rdxT"><div class="box">
+ <h3 id="rdxT">고친 DXF 반영</h3>
+ <div id="rdxBody" class="note" style="font-size:13px;line-height:1.7;color:var(--ink)"></div>
+ <div class="row vwact"><button class="btn line" id="rdxX" type="button">취소</button><button class="btn pri" id="rdxGo" type="button">반영하기</button></div>
 </div></div>
 <div class="vwdlg" id="provDlg" role="dialog" aria-modal="true" aria-labelledby="provT"><div class="box provbox">
  <h3 id="provT">데이터 출처와 정확도</h3>
@@ -579,6 +596,9 @@ html.thm-anim,html.thm-anim *{transition:background-color 200ms ease,border-colo
  </div>
  <div class="pane" id="vboard">
   <div class="bset">
+   <div class="btpl"><label class="f">보드 양식<select id="btSel" aria-label="보드 양식"></select></label>
+    <div class="row"><input id="btName" placeholder="양식 이름 (예: 설계3 중간 A1)" autocomplete="off" aria-label="새 양식 이름"><button class="btn sm" id="btSave" type="button" title="용지·해상도·도면 구성·배치·스튜디오 칸을 양식으로 저장 (제목·이름·메모는 빠짐)">지금 설정 저장</button></div>
+    <div class="row"><button class="btn sm" id="btDel" type="button">양식 지우기</button><button class="btn sm" id="btExp" type="button" title="같은 수업 친구에게 줄 수 있는 파일">파일로 내보내기</button><button class="btn sm" id="btImpB" type="button">파일 불러오기</button><input type="file" id="btImp" accept=".json,application/json" hidden></div></div>
    <div><div class="note" style="margin-bottom:6px">용지</div><div class="seg" id="bPaper"><button data-p="A3">A3</button><button data-p="A2" class="on">A2</button><button data-p="A1">A1</button></div></div>
    <label class="f">해상도 (이미지 PDF·PNG)<select id="bDpi"><option value="100">화면용 (100dpi)</option><option value="150">인쇄용 (150dpi)</option><option value="200">고해상도 (200dpi)</option></select></label>
    <label class="f">도면 안 글자·선 크기<select id="bScale"><option value="auto">자동 (용지에 맞춤)</option><option value="0.8">작게</option><option value="1">보통</option><option value="1.25">크게</option><option value="1.6">아주 크게</option></select></label>
@@ -638,8 +658,16 @@ html.thm-anim,html.thm-anim *{transition:background-color 200ms ease,border-colo
    <button class="btn pri" id="saveAlt">현재안 저장</button>
    <span class="note">매스를 바꿔가며 A·B·C안을 저장해 수치를 비교합니다. 두 안 이상 저장하면 연면적·외부공간·일조·이웃 그림자·높이·경사 대응 기준마다 가장 유리한 값이 초록색으로, 안마다 장점과 약점이 표시됩니다. 연면적은 법규 위반이 없는 안끼리만 비교합니다. 대안은 프로젝트 저장 파일에 함께 저장되고, 보드에 "대안 비교"로 넣을 수 있습니다.</span>
   </div>
+  <div class="altctl" id="altCtl"><span>중요하게 볼 기준</span><div class="fbchips" id="altW"></div><button class="btn sm" id="altTblB" type="button" aria-pressed="false">표로 보기</button><button class="btn sm" id="altCsv" type="button" title="엑셀에 붙여 넣을 수 있게 복사">표 복사</button></div>
+  <div class="altw" id="altWsum"></div>
   <div class="altsum" id="altSum"></div>
+  <div class="alttbl" id="altTbl" hidden></div>
   <div class="slots" id="slots"></div>
+  <section class="critlog" id="critLog" aria-labelledby="crH">
+   <h4 id="crH">크리틱 기록 <span class="note">교수님·튜터 코멘트와 반영 여부 · 이 브라우저와 프로젝트 파일에 저장 · 크리틱 북에 들어감</span></h4>
+   <div class="crform"><input type="date" id="crD" aria-label="크리틱 날짜"><input id="crWho" placeholder="누가 (예: 김○○ 교수님, 중간 크리틱)" autocomplete="off" aria-label="누가"><textarea id="crT" placeholder="받은 코멘트 (예: 남측 마당이 도로 소음에 그대로 노출됨. 매스로 막아 볼 것)" aria-label="받은 코멘트"></textarea><div class="row"><button class="btn pri" id="crAdd" type="button">기록 추가</button></div></div>
+   <ol class="crlist" id="crList"></ol>
+  </section>
  </div>
 </section>
 
@@ -673,6 +701,9 @@ html.thm-anim,html.thm-anim *{transition:background-color 200ms ease,border-colo
    <div class="kv">평균 지반고 <b id="gAvg"></b></div>
    <div class="kv">지형에 묻히는 높이 (최대) <b id="gBur"></b></div>
    <div class="kv">지면 위로 뜨는 높이 (최대) <b id="gExp"></b></div>
+   <div class="kv" title="1층 바닥 레벨에 맞춰 건물 바닥면 안의 땅을 깎고(절토) 메우는(성토) 양입니다. 기초·지하층 터파기는 들어가지 않습니다.">절토 / 성토 (이 매스) <b id="gCF"></b></div>
+   <div class="kv" title="모든 계획 매스의 합">절토 / 성토 (전체) <b id="gCFa"></b></div>
+   <div class="cfrow"><button class="btn sm" id="cfBal" type="button" title="깎는 흙과 메우는 흙이 비슷해지는 높이로 1층 바닥 레벨을 맞춥니다. 흙을 밖으로 내보내거나 들여오는 양이 줄어듭니다.">흙 균형 레벨로 맞추기</button></div>
    <div class="sub">층별 용도 <span>바닥면적</span></div>
    <div class="uses" id="uses"></div>
    <div class="sub">층 프로그램 <select id="pgF" aria-label="프로그램 층" style="padding:2px 6px;font-size:12px"></select></div>
@@ -698,6 +729,7 @@ html.thm-anim,html.thm-anim *{transition:background-color 200ms ease,border-colo
    <button class="btn" data-xp="kml" title="구글어스에서 대지·매스·주변 건물을 실제 위치에 띄움(실제 주소에서만)">구글어스 KML</button>
    <button class="btn pri" id="packB" title="분석도·시트·배치도·다이어그램 뷰·과정도·표·CAD를 각각 파일로 묶음" style="grid-column:1/-1">출력 묶음 ZIP (모든 도면·표 따로)</button>
   </div>
+  <div class="rdx"><button class="btn" id="rdxB" type="button" title="부지랩에서 내보낸 배치도 DXF를 캐드·라이노에서 고친 뒤 다시 불러와 대지 경계와 매스에 반영합니다" style="width:100%;margin-top:8px">고친 배치도 DXF 다시 불러오기</button><input type="file" id="rdxF" accept=".dxf" hidden></div>
   <p class="note" style="margin-top:8px">DXF는 AutoCAD·Rhino·SketchUp Pro, OBJ는 Rhino·Blender 등에서 열 수 있습니다. 단위는 위에서 고른 m 또는 mm이고, STL만 고른 축척의 mm입니다. 렌더는 내보낸 파일로 이어서 작업하세요.</p>
  </div>
 </aside>
@@ -822,6 +854,14 @@ function worldParts(ms){const lv=massLevel(ms);return localParts(ms).map(p=>({..
 function footprintCorners(ms){return localParts(ms).flatMap(p=>[[p.x0,p.z0],[p.x1,p.z0],[p.x1,p.z1],[p.x0,p.z1]].map(q=>toWorld(ms,q[0],q[1])));}
 function groundStats(ms){const g=footprintCorners(ms).map(q=>G(q[0],q[1]));const avg=g.reduce((a,b)=>a+b,0)/g.length;return{avg,min:Math.min(...g),max:Math.max(...g)};}
 function massLevel(ms){return groundStats(ms).avg+ms.lev;}
+// 토공량: 1층 바닥 레벨 기준, 건물 바닥면 안에서 깎는 양(절토)·메우는 양(성토). 기초·지하 터파기 제외, 0.5m 격자
+function cfParts(m){const wp=worldParts(m);if(!wp.length)return[];const f0=Math.min(...wp.map(p=>p.f0));return wp.filter(p=>p.f0===f0);}
+function cutFill(list=masses){let cut=0,fill=0,mc=0,mf=0,area=0,gs=0;const c=0.5;
+ list.forEach(m=>{const L=massLevel(m),parts=cfParts(m);if(!parts.length)return;const b=bbox(parts.flatMap(p=>p.poly));
+  for(let x=b.x0+c/2;x<b.x1;x+=c)for(let z=b.z0+c/2;z<b.z1;z+=c){if(!parts.some(p=>pip(x,z,p.poly)))continue;const g=G(x,z),d=g-L;area+=c*c;gs+=g*c*c;if(d>0){cut+=d*c*c;mc=Math.max(mc,d);}else{fill+=-d*c*c;mf=Math.max(mf,-d);}}});
+ return{cut,fill,net:cut-fill,mc,mf,area,gmean:area?gs/area:0};}
+const m3=v=>Math.round(v).toLocaleString('ko-KR')+'㎥';
+const cfTxt=r=>r.area?(r.cut<0.5&&r.fill<0.5?'거의 없음':`${m3(r.cut)} / ${m3(r.fill)}`):'-';
 function floorArea(ms,f){return localParts(ms).filter(p=>f>p.f0&&f<=p.f1).reduce((s,p)=>s+(p.x1-p.x0)*(p.z1-p.z0),0);}
 function footArea(ms){const ps=localParts(ms);if(ms.shape==='box'||ms.shape==='pil')return ms.w*ms.d;return ps.filter(p=>p.f0===0).reduce((s,p)=>s+(p.x1-p.x0)*(p.z1-p.z0),0);}
 function convexOverlap(A,B){const axes=[];[A,B].forEach(P=>{for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];axes.push([-(b[1]-a[1]),b[0]-a[0]]);}});
@@ -1135,7 +1175,9 @@ function updateUI(){
  renderBasis(M,pk,RS);
  spill($('#pAll'),RS.overall,rsLabel(RS));ordFlagUpd();try{provSumUpd();}catch(e){}
  if(envG)envG.visible=$('#envT').checked&&!!zone.sun;syncVF();
- if(sel){const gs=groundStats(sel),lv=gs.avg+sel.lev;$('#gAvg').textContent=`EL ${sgn(gs.avg)} m`;$('#gBur').textContent=Math.max(0,gs.max-lv).toFixed(2)+' m';$('#gExp').textContent=Math.max(0,lv-gs.min).toFixed(2)+' m';}
+ if(sel){const gs=groundStats(sel),lv=gs.avg+sel.lev;$('#gAvg').textContent=`EL ${sgn(gs.avg)} m`;$('#gBur').textContent=Math.max(0,gs.max-lv).toFixed(2)+' m';$('#gExp').textContent=Math.max(0,lv-gs.min).toFixed(2)+' m';
+  const cs=cutFill([sel]);$('#gCF').textContent=cfTxt(cs);$('#gCF').title=cs.area?`최대 절토 ${cs.mc.toFixed(2)}m · 최대 성토 ${cs.mf.toFixed(2)}m · 순 ${cs.net>=0?'반출':'반입'} ${m3(Math.abs(cs.net))}`:'';}
+ $('#gCFa').textContent=cfTxt(cutFill());
  if(curPane==='vdiag')drawDiag();if(curPane==='varea')drawArea();if(curPane==='vsec')drawSec();if(curPane==='vreq'&&!document.activeElement?.closest?.('#reqRows'))drawReq();}
 
 // ---------- 다크/라이트 ----------
@@ -1178,6 +1220,7 @@ function provRows(){const R=[],K=(k,t)=>({k,t});const SI=SITE;
   const sh=typeof SHOPS!=='undefined'&&SHOPS[SI.id];if(sh&&sh.list&&sh.list.length)R.push(['상가(간판)',`${sh.list.length}곳`,K('o'),'소상공인시장진흥공단 상가(상권)정보']);
   if(FAR)R.push(['넓은 범위 건물·도로',`반경 ${FAR.R}m`,K('e','단순화한 덩어리'),'브이월드']);}
  R.push(['계획 매스',`${masses.length}개`,K('i'),'직접 입력']);
+ {const cf=cutFill();if(cf.area)R.push(['절토·성토량',cfTxt(cf),SI&&SI.dem&&terrKey==='real'?K('e','표고 격자 기준, 기초·지하 제외'):K('a','지형 가정에 따름'),'1층 바닥 레벨과 지형 표고 차이 계산']);}
  R.push(['조경 구역',lands.length?`${lands.length}곳`:'없음',K('i'),'직접 그림']);
  R.push(['계획 주차대수',pkPlan===null?'미입력':pkPlan+'대',K('i'),'직접 입력']);
  R.push(['일조·그림자','계산',K('e','위 지형·건물 높이에 따라 달라짐'),'태양 위치 계산(위도·날짜·시각)']);
@@ -1309,6 +1352,8 @@ $('#psf').addEventListener('change',e=>{if(!sel)return;sel.setFl=+e.target.value
 [['wR','w'],['dR','d'],['fR','floors'],['sfR','setFl'],['sdR','setD'],['rR','rot'],['lvR','lev']].forEach(([id,k])=>{const el=$('#'+id);
  el.oninput=e=>{if(!sel)return;sel[k]=+e.target.value;fixUses(sel);build(sel);syncCtl();renderList();updateUI();};el.onchange=commit;});
 $$('#shape button').forEach(b=>b.onclick=()=>{if(!sel)return;sel.shape=b.dataset.s;build(sel);syncCtl();renderList();updateUI();commit();});
+$('#cfBal').onclick=()=>{if(!sel)return;const r=cutFill([sel]);if(!r.area)return;if(r.cut<0.5&&r.fill<0.5){toast('이 매스는 깎거나 메울 흙이 거의 없습니다.');return;}if(Math.abs(r.net)<Math.max(0.5,(r.cut+r.fill)*0.03)){toast(`이미 깎는 흙(${m3(r.cut)})과 메우는 흙(${m3(r.fill)})이 비슷한 레벨입니다.`);return;}
+ const before=r.cut+r.fill;propSet('lev',r.gmean-groundStats(sel).avg,-5,5,2);commit();const a=cutFill([sel]);toast(`1층 바닥 레벨을 ${sgn(sel.lev)}m로 맞췄습니다. 절토 ${m3(a.cut)} · 성토 ${m3(a.fill)} (전에는 합계 ${m3(before)})`);};
 $('#addM').onclick=()=>{const bb=bbox(effPlot());const m=makeMass({x:Math.round((bb.x0+bb.x1)/2)+3,z:Math.round((bb.z0+bb.z1)/2)+2,w:6,d:6,floors:2});select(m);updateUI();commit();toast('매스를 추가했습니다. 드래그해서 옮겨보세요.');};
 $('#delM').onclick=()=>{if(!sel)return;drop(sel.grp);clearLabels(sel);masses=masses.filter(m=>m!==sel);sel=masses[0]||null;if(sel)select(sel);else renderList();updateUI();commit();};
 // 지자체 도시계획조례(건폐율·용적률 %). 실제 주소가 해당 시·도이면 법정 상한 대신 적용
@@ -1446,6 +1491,54 @@ $('#dxfU').onclick=e=>{const b=e.target.closest('button');if(!b||!DXFS)return;DX
 $('#dxfX').onclick=()=>$('#dxfDlg').classList.remove('on');
 $('#dxfDlg').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();$('#dxfDlg').classList.remove('on');}});
 window.__dxfLoadText=(t,name)=>dxfLoad(new File([t],name||'t.dxf'));
+// ---------- 고친 DXF 다시 불러오기: 부지랩 배치도 DXF(레이어 PLOT·MASS)를 캐드에서 고친 뒤 반영 ----------
+const RDX_MASS=/^mass$|매스|^mass[_\- ]|building|bldg|건물(?!.*주변)/i;
+function minRect(P){const H=hull(P);if(H.length<3)return null;let best=null;
+ for(let i=0;i<H.length;i++){const a=H[i],b=H[(i+1)%H.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1e-6)continue;const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;
+  let u0=Infinity,u1=-Infinity,v0=Infinity,v1=-Infinity;H.forEach(p=>{const u=p[0]*ux+p[1]*uz,v=-p[0]*uz+p[1]*ux;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v);});
+  const A=(u1-u0)*(v1-v0);if(!best||A<best.A-1e-9){const cu=(u0+u1)/2,cv=(v0+v1)/2;best={A,w:u1-u0,d:v1-v0,ux,uz,cx:cu*ux-cv*uz,cz:cu*uz+cv*ux};}}
+ if(!best)return null;let rot=Math.atan2(-best.uz,best.ux)*180/Math.PI;let w=best.w,d=best.d;
+ // 회전은 -90~90° 안으로
+ while(rot>90){rot-=180;}while(rot<=-90){rot+=180;}if(rot>45){rot-=90;[w,d]=[d,w];}else if(rot<-45){rot+=90;[w,d]=[d,w];}
+ return{x:best.cx,z:best.cz,w,d,rot:Math.round(rot*10)/10,A:best.A};}
+const nearPoly=(a,b,t=0.06)=>a.length===b.length&&a.every(p=>b.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<t));
+let RDX=null;
+function rdxPlan(D,u){const polys=D.polys.map(q=>({ly:q.ly,pts:q.pts.map(p=>[p[0]*u,-p[1]*u])}));
+ const P0=polys.filter(q=>/^plot$/i.test(q.ly)),MQ=polys.filter(q=>RDX_MASS.test(q.ly)&&!/context|주변/i.test(q.ly));
+ if(!P0.length&&!MQ.length){toast('대지 경계(PLOT)나 매스(MASS) 레이어를 찾지 못했습니다. 부지랩 "배치도 DXF"로 내보낸 파일을 고쳐서 불러오세요.');return;}
+ // 부지랩 좌표 그대로인지: PLOT이 있고 지금 대지와 가까우면 제자리, 아니면 중심 맞춤
+ let dx=0,dz=0,placed='제자리';const newPlot=P0.length?P0.sort((a,b)=>polyArea(b.pts)-polyArea(a.pts))[0].pts:null;
+ if(newPlot){const a=centroidOf(newPlot),b=centroidOf(plot);if(Math.hypot(a[0]-b[0],a[1]-b[1])>60){dx=b[0]-a[0];dz=b[1]-a[1];placed='대지 중심에 맞춤';}}
+ else if(MQ.length){const a=centroidOf(MQ.flatMap(q=>q.pts)),b=centroidOf(plot);if(Math.hypot(a[0]-b[0],a[1]-b[1])>60){dx=b[0]-a[0];dz=b[1]-a[1];placed='대지 중심에 맞춤';}}
+ const sh=P=>P.map(p=>[+(p[0]+dx).toFixed(3),+(p[1]+dz).toFixed(3)]);
+ const np=newPlot?sh(newPlot):null;const plotChg=!!np&&!(np.length===plot.length&&nearPoly(np,plot));
+ let Q=MQ.map(q=>sh(q.pts)).filter(q=>polyArea(q)>=1);
+ // 그대로인 매스: 매스의 모든 조각이 DXF에 같은 모양으로 있음
+ const keep=[],used=new Set();masses.forEach(m=>{const parts=worldParts(m).map(p=>p.poly);const hit=parts.map(pp=>Q.findIndex((q,k)=>!used.has(k)&&nearPoly(pp,q)));if(hit.every(k=>k>=0)){hit.forEach(k=>used.add(k));keep.push(m);}});
+ let rest=Q.filter((q,k)=>!used.has(k));
+ // 다른 선 안에 들어가는 선(위층 셋백 조각 등)은 뺌
+ rest=rest.filter(q=>{const c=centroidOf(q),A=polyArea(q),b=bbox(q);return!rest.some(o=>o!==q&&polyArea(o)>A+0.01&&pip(c[0],c[1],o)&&(()=>{const bo=bbox(o);return b.x0>=bo.x0-0.05&&b.x1<=bo.x1+0.05&&b.z0>=bo.z0-0.05&&b.z1<=bo.z1+0.05;})())&&!keep.some(m=>worldParts(m).some(p=>pip(c[0],c[1],p.poly)));});
+ const gone=masses.filter(m=>!keep.includes(m));const pool=gone.slice();
+ const add=rest.map(q=>{const r=minRect(q);if(!r)return null;const fit=polyArea(q)/Math.max(1e-6,r.w*r.d);let src=null,bd=Infinity;pool.forEach(m=>{const d=Math.hypot(m.x-r.x,m.z-r.z);if(d<bd){bd=d;src=m;}});if(src&&bd>Math.max(src.w,src.d,r.w,r.d)*1.2)src=null;if(src)pool.splice(pool.indexOf(src),1);return{r,fit,src};}).filter(Boolean);
+ RDX={np:plotChg?np:null,keep,gone,add};
+ const nk=keep.length,nc=add.filter(a=>a.src).length,nn=add.filter(a=>!a.src).length,nr=gone.length-nc,approx=add.filter(a=>a.fit<0.95).length,shp=gone.filter(m=>m.shape!=='box'&&add.some(a=>a.src===m)).length;
+ const li=[];li.push(`대지 경계: <b>${!np?'파일에 없음 (그대로 둠)':plotChg?`바뀜 → ${f1(polyArea(np))}㎡ (지금 ${f1(polyArea(plot))}㎡)`:'그대로'}</b>`);
+ li.push(`매스: 그대로 <b>${nk}</b> · 고쳐짐 <b>${nc}</b> · 새로 생김 <b>${nn}</b> · 없어짐 <b>${Math.max(0,nr)}</b>`);
+ if(add.length)li.push('고쳐지거나 새로 생긴 매스는 <b>박스</b>로 들어옵니다. 층수·용도는 가장 가까운 기존 매스를 따르고, 새 매스는 3층입니다.');
+ if(approx)li.push(`직사각형이 아닌 선 ${approx}개는 감싸는 직사각형으로 바꿉니다.`);if(shp)li.push(`ㄱ자·ㄷ자·필로티였던 매스 ${shp}개는 고친 모양대로 박스 여러 개가 됩니다.`);
+ li.push(`위치: ${placed}. 반영한 뒤에도 Ctrl+Z로 되돌릴 수 있습니다.`);
+ if(!plotChg&&!add.length&&!Math.max(0,nr)){toast('DXF에 바뀐 대지 경계나 매스가 없습니다.');RDX=null;return;}
+ $('#rdxBody').innerHTML='<ul style="margin:0;padding-left:18px">'+li.map(t=>`<li>${t}</li>`).join('')+'</ul>';$('#rdxDlg').classList.add('on');setTimeout(()=>$('#rdxGo').focus(),0);}
+function rdxApply(){const X=RDX;if(!X)return;if(X.np){plot=X.np;buildPlot();}
+ X.gone.forEach(m=>{drop(m.grp);clearLabels(m);});masses=masses.filter(m=>X.keep.includes(m));
+ X.add.forEach(({r,src},k)=>{const o={x:+r.x.toFixed(2),z:+r.z.toFixed(2),w:Math.max(1,+r.w.toFixed(2)),d:Math.max(1,+r.d.toFixed(2)),rot:r.rot,floors:src?src.floors:3,lev:src?src.lev:0};if(src){o.uses=src.uses.slice();o.name=X.add.filter(a=>a.src===src).length>1?src.name+'-'+(k+1):src.name;if(src.tex)o.tex=src.tex;}makeMass(o);});
+ sel=masses[0]||null;if(sel)select(sel);else renderList();updateUI();commit();$('#rdxDlg').classList.remove('on');RDX=null;toast('고친 DXF를 반영했습니다.');}
+$('#rdxB').onclick=()=>{$('#rdxF').value='';$('#rdxF').click();};
+$('#rdxF').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const D=dxfParse(String(rd.result));const g=dxfUnitGuess(D);rdxPlan(D,g.u);}catch(err){toast('DXF를 읽지 못했습니다. 캐드에서 "DXF R12" 또는 "2000 DXF"로 다시 저장해 보세요.');}};rd.readAsText(f);};
+$('#rdxX').onclick=()=>{$('#rdxDlg').classList.remove('on');RDX=null;};$('#rdxGo').onclick=rdxApply;
+$('#rdxDlg').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();$('#rdxDlg').classList.remove('on');RDX=null;}});
+window.__rdx=(t)=>{const D=dxfParse(t);const g=dxfUnitGuess(D);rdxPlan(D,g.u);return RDX&&{plot:!!RDX.np,keep:RDX.keep.length,gone:RDX.gone.length,add:RDX.add.map(a=>({...a.r,src:a.src&&a.src.name}))};};
+window.__rdxApply=rdxApply;window.__bookCrit=()=>bookCrit(40,{week:1,i:1,n:1}).toDataURL('image/png');window.__sitePlanDXF=()=>sitePlanDXF();window.__cutFill=()=>cutFill();
 $('#landDone').onclick=finishLand;$('#landCancel').onclick=()=>setMode('edit');
 $('#landClear').onclick=()=>{if(!lands.length)return;lands=[];buildLand();setMode('edit');updateUI();commit();toast('조경 구역을 지웠습니다. Ctrl+Z로 되돌릴 수 있습니다.');};
 $('#plotDone').onclick=finishPlot;$('#plotCancel').onclick=()=>setMode('edit');
@@ -1845,7 +1938,8 @@ const ALT_CRIT=[
  {k:'sun',n:'외부공간 동지 일조',d:1,v:s=>s.env&&s.env.out>0?s.env.sun4/s.env.out:null,why:'겨울에도 볕 드는 외부공간 비율이 높음'},
  {k:'nb',n:'이웃 그림자',d:-1,v:s=>s.env?s.env.nb:null,why:'이웃 땅에 드리우는 그림자가 적음'},
  {k:'h',n:'높이',d:-1,v:s=>s.M.hmax,why:'주변보다 덜 솟아 스케일이 맞음'},
- {k:'steep',n:'경사 대응',d:-1,v:s=>s.env?s.env.steep:null,why:'급경사(15%+) 위에 앉는 면적이 적음'}];
+ {k:'steep',n:'경사 대응',d:-1,v:s=>s.env?s.env.steep:null,why:'급경사(15%+) 위에 앉는 면적이 적음'},
+ {k:'cf',n:'토공량',d:-1,v:s=>s.cf&&s.cf.area?s.cf.cut+s.cf.fill:null,why:'땅을 덜 깎고 덜 메워 공사비·흙 반출이 적음'}];
 function altBest(){const F=slots.map((s,i)=>s?{s,i}:null).filter(Boolean);const out={_w:{}};if(F.length<2)return out;
  ALT_CRIT.forEach(c=>{const V=F.map(f=>({i:f.i,v:c.v(f.s)})).filter(o=>o.v!=null&&isFinite(o.v));if(V.length<2)return;
   const vs=V.map(o=>o.v),mx=Math.max(...vs),mn=Math.min(...vs),tol=Math.max(1e-6,Math.abs(mx)*0.01);if(mx-mn<=tol)return;// 1% 안쪽 차이는 비김
@@ -1853,6 +1947,21 @@ function altBest(){const F=slots.map((s,i)=>s?{s,i}:null).filter(Boolean);const 
  return out;}
 function altPros(i){const p=[],m=[];ALT_CRIT.forEach(c=>{if((AB[c.k]||[]).includes(i))p.push(c);if((AB._w[c.k]||[]).includes(i))m.push(c);});return{p,m};}
 let AB={};const hiB=(k,i)=>(AB[k]||[]).includes(i)?'color:var(--ok);font-weight:600':'';
+// 대안 비교 보조: 중요 기준 고르기 · 표 · 복사
+let ALTW=new Set();try{ALTW=new Set(JSON.parse(localStorage.getItem('bujilab.altw')||'[]'));}catch(e){}
+const ALT_ROWS=()=>[['건폐율',q=>q.M.bcr.toFixed(1)+'%'],['용적률',q=>q.M.far.toFixed(1)+'%'],...ALT_CRIT.map(c=>[c.n,q=>{const v=c.v(q);if(v==null)return'-';return c.k==='sun'?(v*100).toFixed(0)+'%':c.k==='h'?v.toFixed(1)+'m':c.k==='cf'?m3(v):f1(v)+'㎡';},c.k]),['주차',q=>q.pk+'대'],['법규',q=>{const r=regStatus(q.M,{total:q.M.pkTotal||0},q.M.pkPlan);return r.nb?'위반 '+r.nb+'건':r.nr?'위반 0 · 확인 '+r.nr+'건':'간이 충족';}],['의도',q=>q.memo||'-']];
+function altAux(){const F=slots.map((q,i)=>q&&{q,i}).filter(Boolean);const w=$('#altW');
+ if(!w.children.length)ALT_CRIT.forEach(c=>{const b=document.createElement('button');b.type='button';b.textContent=c.n;b.title=c.why;b.onclick=()=>{ALTW.has(c.k)?ALTW.delete(c.k):ALTW.add(c.k);try{localStorage.setItem('bujilab.altw',JSON.stringify([...ALTW]));}catch(e){}altAux();};b.dataset.k=c.k;w.append(b);});
+ [...w.children].forEach(b=>b.setAttribute('aria-pressed',ALTW.has(b.dataset.k)));
+ const ws=$('#altWsum');if(F.length<2||!ALTW.size){ws.textContent=F.length>=2?'중요하게 볼 기준을 고르면, 그 기준에서 어느 안이 앞서는지 세어 드립니다.':'';}
+ else{const cnt=F.map(({i})=>({i,n:[...ALTW].filter(k=>(AB[k]||[]).includes(i)).length}));const mx=Math.max(...cnt.map(o=>o.n));const top=cnt.filter(o=>o.n===mx&&mx>0).map(o=>'ABC'[o.i]+'안');
+  ws.innerHTML=`고른 기준 ${ALTW.size}개 중 ${cnt.map(o=>`<b>${'ABC'[o.i]}안 ${o.n}개</b>`).join(' · ')} 앞섬${top.length===1?` → 고른 기준으로는 <b>${top[0]}</b>이 유리합니다.`:mx?' → 비슷합니다. 기준을 더 좁혀 보세요.':' → 고른 기준에서는 차이가 거의 없습니다.'}`;}
+ const T=$('#altTbl');if(!T.hidden){if(F.length<1){T.innerHTML='<p class="note">저장된 안이 없습니다.</p>';return;}
+  T.innerHTML='<table><tr><th>기준</th>'+F.map(({i})=>`<th>${'ABC'[i]}안</th>`).join('')+'</tr>'+ALT_ROWS().map(([n,fn,k])=>'<tr><th>'+esc(n)+(k&&ALTW.has(k)?' ★':'')+'</th>'+F.map(({q,i})=>`<td class="${k&&(AB[k]||[]).includes(i)?'best':k&&(AB._w[k]||[]).includes(i)?'worst':''}">${esc(fn(q))}</td>`).join('')+'</tr>').join('')+'</table>';}}
+$('#altTblB').onclick=()=>{const T=$('#altTbl');T.hidden=!T.hidden;$('#altTblB').setAttribute('aria-pressed',!T.hidden);altAux();};
+$('#altCsv').onclick=async()=>{const F=slots.map((q,i)=>q&&{q,i}).filter(Boolean);if(!F.length){toast('저장된 안이 없습니다.');return;}
+ const t=['기준\t'+F.map(({i})=>'ABC'[i]+'안').join('\t'),...ALT_ROWS().map(([n,fn])=>n+'\t'+F.map(({q})=>String(fn(q)).replace(/\s+/g,' ')).join('\t'))].join('\n');
+ try{await navigator.clipboard.writeText(t);toast('대안 비교표를 복사했습니다. 엑셀에 붙여 넣으세요.');}catch(e){toast('이 화면에서는 클립보드 복사가 막혀 있습니다.');}};
 function renderSlots(){AB=altBest();const nF=slots.filter(Boolean).length;
  $('#altSum').innerHTML=nF<2?'':`<b>기준별로 가장 유리한 안</b>${ALT_CRIT.map(c=>`<span class="acrit">${c.n} <em>${(AB[c.k]||[]).length?(AB[c.k].map(i=>'ABC'[i]).join('·')+'안'):'비슷함'}</em></span>`).join('')}<small>한 가지 점수로 줄이지 않았습니다. 설계 의도에 맞는 기준을 골라 설명하세요.</small>`;
  $('#slots').innerHTML='';slots.forEach((s,i)=>{const L='ABC'[i];const d=document.createElement('div');d.className='slot';
@@ -1863,11 +1972,13 @@ function renderSlots(){AB=altBest();const nF=slots.filter(Boolean).length;
    <div class="kv">연면적 <b style="${hiB('fa',i)}">${f1(M.fa)} ㎡</b></div><div class="kv">최고높이 <b style="${hiB('h',i)}">${M.hmax.toFixed(1)} m</b></div><div class="kv">주차 <b>${s.pk}대</b></div>
    ${s.env?`<div class="kv">외부공간 <b style="${hiB('out',i)}">${f1(s.env.out)} ㎡</b></div><div class="kv" title="주변 건물과 계획 매스 그림자를 함께 계산">외부공간 중 동지 일조 4h+ <b style="${hiB('sun',i)}">${f1(s.env.sun4)} ㎡ (${fmtPct(s.env.sun4,s.env.out)})</b></div>
    <div class="kv" title="동지 12시, 계획 매스 그림자 중 대지 밖 면적">이웃에 드리우는 그림자 <b style="${hiB('nb',i)}">${f1(s.env.nb)} ㎡</b></div><div class="kv">경사 15%+ 위 건축면적 <b style="${hiB('steep',i)}">${f1(s.env.steep)} ㎡</b></div>`:''}
+   ${s.cf&&s.cf.area?`<div class="kv" title="1층 바닥 레벨 기준 절토 / 성토. 기초·지하 제외">토공량 (절토 / 성토) <b style="${hiB('cf',i)}">${cfTxt(s.cf)}</b></div>`:''}
+   <textarea class="amemo" placeholder="이 안의 의도 한 줄 (보드·표에 들어감)" aria-label="${L}안 의도">${esc(s.memo||'')}</textarea>
    <div class="kv">법규 ${(()=>{const r=regStatus(M,{total:M.pkTotal||0},M.pkPlan);return `<span class="pill ${r.nb?'bad':r.nr?'rev':''}" title="${r.nb?'':r.nr?'위반은 없지만 입력·확인할 항목이 남아 있음':''}">${r.nb?rsLabel(r):r.nr?'위반 0 · '+rsLabel(r):'간이 충족'}</span>`;})()}</div>
    <div style="display:flex;gap:6px;margin-top:4px"><button class="btn" style="flex:1">불러오기</button><button class="btn">비우기</button></div>`;
-   const [lb,cb]=d.querySelectorAll('button');lb.onclick=()=>{restore(s.state);commit();switchPane('v3d');toast(L+'안을 불러왔습니다.');};cb.onclick=()=>{slots[i]=null;renderSlots();};}
-  $('#slots').appendChild(d);});}
-$('#saveAlt').onclick=()=>{let i=slots.findIndex(s=>!s);if(i<0)i=2;R.render(S,cam);const cvv=document.createElement('canvas');cvv.width=R.domElement.width;cvv.height=R.domElement.height;cvv.getContext('2d').drawImage(R.domElement,0,0);slots[i]={state:snap(),M:metrics(),pk:parkingReq().total,env:altEnv(),img:cvv.toDataURL('image/jpeg',0.8),cv:cvv};renderSlots();toast('ABC'[i]+'안으로 저장했습니다.');};
+   const bt=d.querySelectorAll('button'),lb=bt[bt.length-2],cb=bt[bt.length-1];lb.onclick=()=>{restore(s.state);commit();switchPane('v3d');toast(L+'안을 불러왔습니다.');};cb.onclick=()=>{slots[i]=null;renderSlots();};d.querySelector('.amemo').oninput=e=>{s.memo=e.target.value;altAux();};}
+  $('#slots').appendChild(d);});altAux();}
+$('#saveAlt').onclick=()=>{let i=slots.findIndex(s=>!s);if(i<0)i=2;R.render(S,cam);const cvv=document.createElement('canvas');cvv.width=R.domElement.width;cvv.height=R.domElement.height;cvv.getContext('2d').drawImage(R.domElement,0,0);slots[i]={state:snap(),M:metrics(),pk:parkingReq().total,env:altEnv(),cf:cutFill(),memo:'',img:cvv.toDataURL('image/jpeg',0.8),cv:cvv};renderSlots();toast('ABC'[i]+'안으로 저장했습니다.');};
 
 // ---------- mass transformation process ----------
 let proc=[];
@@ -2045,6 +2156,27 @@ $('#pcPng').onclick=()=>exportProc('png');$('#packB').onclick=exportPack;$('#pac
 // ---------- board (A3/A2/A1) ----------
 const PAPER={A3:[420,297],A2:[594,420],A1:[841,594]};
 let board={paper:'A2',dpi:150,sc:'auto',layout:null,title:'대지 분석 및 매스 스터디',name:'',studio:'',note:'',panels:['diag','sun','slope','aspect','syn','m3d','sec']};
+// ---------- 보드 양식: 용지·해상도·도면 구성·배치·스튜디오 칸을 이름 붙여 저장 ----------
+const BTK='bujilab.btpl.v1',BT_KEYS=['paper','dpi','sc','layout','panels','studio'];
+const BT_BUILTIN=[{id:'b-a2',nm:'기본 · A2 대지 분석',cfg:{paper:'A2',dpi:150,sc:'auto',layout:null,panels:['diag','sun','slope','aspect','syn','m3d','sec']}},
+ {id:'b-a3',nm:'A3 · 중간 크리틱 (대지·매스·단면)',cfg:{paper:'A3',dpi:150,sc:'auto',layout:null,panels:['diag','sun','m3d','sec']}},
+ {id:'b-a1',nm:'A1 · 최종 (분석·매스·대안·과정)',cfg:{paper:'A1',dpi:150,sc:'auto',layout:null,panels:['plan','diag','sun','syn','slope','m3d','sec','proc','cmp']}}];
+let BTPL=[];try{BTPL=JSON.parse(localStorage.getItem(BTK)||'[]');}catch(e){BTPL=[];}
+const btAll=()=>BT_BUILTIN.concat(BTPL);
+function btSave_(){try{localStorage.setItem(BTK,JSON.stringify(BTPL));}catch(e){toast('브라우저 저장 공간이 부족합니다.');}}
+function btRender(v){const sl=$('#btSel');sl.innerHTML='<option value="">양식 고르기…</option>'+BT_BUILTIN.map(t=>`<option value="${t.id}">${esc(t.nm)}</option>`).join('')+(BTPL.length?'<optgroup label="내 양식">'+BTPL.map(t=>`<option value="${t.id}">${esc(t.nm)}</option>`).join('')+'</optgroup>':'');sl.value=v||'';$('#btDel').disabled=!BTPL.some(t=>t.id===sl.value);}
+function btApply(t){const cfg={};BT_KEYS.forEach(k=>{if(k in t.cfg)cfg[k]=JSON.parse(JSON.stringify(t.cfg[k]));});if(!cfg.studio)delete cfg.studio;board={...board,...cfg};syncBoardUI();commit();if(curPane==='vboard')previewBoard();toast(`"${t.nm}" 양식을 적용했습니다. 제목·이름·메모는 그대로 두었습니다.`);}
+$('#btSel').onchange=e=>{const t=btAll().find(x=>x.id===e.target.value);$('#btDel').disabled=!BTPL.some(x=>x.id===e.target.value);if(t)btApply(t);};
+$('#btSave').onclick=()=>{const nm=$('#btName').value.trim();if(!nm){$('#btName').focus();toast('양식 이름을 적어 주세요.');return;}const cfg={};BT_KEYS.forEach(k=>cfg[k]=JSON.parse(JSON.stringify(board[k]??null)));
+ const ex=BTPL.find(t=>t.nm===nm);if(ex)ex.cfg=cfg;else BTPL.push({id:'u'+Date.now(),nm,cfg});btSave_();btRender((ex||BTPL.at(-1)).id);$('#btName').value='';toast(`"${nm}" 양식으로 저장했습니다.`);};
+$('#btDel').onclick=()=>{const id=$('#btSel').value,t=BTPL.find(x=>x.id===id);if(!t)return;BTPL=BTPL.filter(x=>x!==t);btSave_();btRender('');toast(`"${t.nm}" 양식을 지웠습니다.`);};
+$('#btExp').onclick=()=>{const id=$('#btSel').value;const t=btAll().find(x=>x.id===id)||{nm:'내 보드 양식',cfg:Object.fromEntries(BT_KEYS.map(k=>[k,board[k]??null]))};
+ const b=new Blob([JSON.stringify({app:'bujilab',kind:'board-template',nm:t.nm,cfg:t.cfg},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`부지랩_보드양식_${t.nm.replace(/[\\/:*?"<>|\s]+/g,'_')}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);};
+$('#btImpB').onclick=()=>{$('#btImp').value='';$('#btImp').click();};
+$('#btImp').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result);if(o.kind!=='board-template'||!o.cfg)throw 0;const cfg={};BT_KEYS.forEach(k=>{if(k in o.cfg)cfg[k]=o.cfg[k];});
+  if(cfg.paper&&!['A3','A2','A1'].includes(cfg.paper))throw 0;if(cfg.panels&&!Array.isArray(cfg.panels))throw 0;const nm=String(o.nm||'받은 양식').slice(0,40);const t={id:'u'+Date.now(),nm,cfg};BTPL.push(t);btSave_();btRender(t.id);btApply(t);}
+ catch(err){toast('부지랩 보드 양식 파일이 아닙니다.');}};rd.readAsText(f);};
+btRender('');
 function syncBoardUI(){$$('#bPaper button').forEach(b=>b.classList.toggle('on',b.dataset.p===board.paper));$('#bDpi').value=board.dpi;$('#bScale').value=board.sc||'auto';$('#bTitle').value=board.title;$('#bWeek').value=board.week||1;$('#bQs').value=board.qs||'';$('#bComp').value=board.comp||'a2x2';$('#bCompLandN').hidden=(board.comp||'a2x2')!=='land';$('#bTag').value=board.tag||'';$('#bAnon').checked=board.anon!==false;$('#cqBook').checked=board.cqBook!==false;$('#pfText').value=board.pfText||'';$('#pfYear').value=board.pfYear||'';$('#bName').value=board.name;$('#bStudio').value=board.studio;$('#bNote').value=board.note;
  $$('#bPanels input').forEach(i=>i.checked=board.panels.includes(i.value));}
 let bTimer=null;const bLater=()=>{clearTimeout(bTimer);bTimer=setTimeout(()=>{if(curPane==='vboard')previewBoard();},350);};
@@ -2064,7 +2196,7 @@ function drawCmpBoard(c,mm,font,x,y,w,h,s,MX){const F=slots.map((q,i)=>q&&{q,i})
  F.forEach(({q,i},j)=>{const cx=x+pad+labW+j*colW;c.fillStyle='#16181d';c.font=font(700,4.6);c.fillText('ABC'[i]+'안',mm(cx+1*s),mm(y+pad+4*s));
   if(q.cv){const ar=q.cv.width/q.cv.height,iw=colW-2*s,ih2=imgH-6*s;let dw=iw,dh=iw/ar;if(dh>ih2){dh=ih2;dw=ih2*ar;}c.drawImage(q.cv,mm(cx+1*s),mm(y+pad+6*s),mm(dw),mm(dh));}});
  const rows=[['건폐율',q=>q.M.bcr.toFixed(1)+'%'],['용적률',q=>q.M.far.toFixed(1)+'%'],['연면적',q=>f1(q.M.fa)+'㎡','fa'],['최고높이',q=>q.M.hmax.toFixed(1)+'m','h'],['외부공간',q=>q.env?f1(q.env.out)+'㎡':'-','out'],['경사 15%+ 위 건축면적',q=>q.env?f1(q.env.steep)+'㎡':'-','steep'],
-  ['외부공간 일조 4h+',q=>q.env?fmtPct(q.env.sun4,q.env.out):'-','sun'],['이웃 그림자(동지 12시)',q=>q.env?f1(q.env.nb)+'㎡':'-','nb'],['법규',q=>{const r=regStatus(q.M,{total:q.M.pkTotal||0},q.M.pkPlan);return r.nb?'위반 '+r.nb+'건':r.nr?'위반 0 · 확인 '+r.nr+'건':'간이 충족';}],['장점',q=>{return ALT_CRIT.filter(c=>(AB[c.k]||[]).includes(slots.indexOf(q))).map(c=>c.n).join(', ')||'-';}]];
+  ['외부공간 일조 4h+',q=>q.env?fmtPct(q.env.sun4,q.env.out):'-','sun'],['이웃 그림자(동지 12시)',q=>q.env?f1(q.env.nb)+'㎡':'-','nb'],['토공량(절토+성토)',q=>q.cf&&q.cf.area?m3(q.cf.cut+q.cf.fill):'-','cf'],['법규',q=>{const r=regStatus(q.M,{total:q.M.pkTotal||0},q.M.pkPlan);return r.nb?'위반 '+r.nb+'건':r.nr?'위반 0 · 확인 '+r.nr+'건':'간이 충족';}],['장점',q=>{return ALT_CRIT.filter(c=>(AB[c.k]||[]).includes(slots.indexOf(q))).map(c=>c.n).join(', ')||'-';}],['의도',q=>{const t=(q.memo||'').trim();return t?(t.length>22?t.slice(0,21)+'…':t):'-';}]];
  let ry=y+pad+imgH+2*s;const rh=Math.max(5.2*s,(h-(ry-y)-pad)/rows.length);
  rows.forEach(([lab,fn,hk])=>{c.fillStyle='#e3e5e9';c.fillRect(mm(x+pad),mm(ry),mm(w-2*pad),MX(1,mm(0.15*s)));c.fillStyle='#5f6672';c.font=font(400,4.2);c.fillText(lab,mm(x+pad),mm(ry+rh*0.7));
   F.forEach(({q,i},j)=>{const best=hk&&(AB[hk]||[]).includes(i);c.fillStyle=best?'#1f8a4c':'#16181d';c.font=font(best?700:500,4.3,true);c.fillText(fn(q),mm(x+pad+labW+j*colW+1*s),mm(ry+rh*0.7));});ry+=rh;});
@@ -2149,6 +2281,7 @@ function auditBoard(){const out=[],M=lastM||metrics(),RS=regStatus(M,parkingReq(
  if(!board.title||board.title==='대지 분석 및 매스 스터디')out.push({c:'rev',t:'보드 제목이 기본값입니다 — 과제 이름으로 바꾸세요'});
  if(!board.name)out.push({c:'rev',t:'작성자(이름·학번)가 비어 있습니다 — 보드 설정에서 입력하세요'});
  if((+board.dpi||0)<150&&board.paper!=='A3')out.push({c:'rev',t:`이미지 해상도 ${board.dpi}dpi — ${board.paper} 인쇄는 150dpi 이상이나 "PDF (벡터)"를 권합니다`});
+ {const cf=cutFill();if(cf.area&&(cf.cut+cf.fill)>=1)out.push({c:'ok',t:`토공량: 절토 ${m3(cf.cut)} · 성토 ${m3(cf.fill)} (1층 바닥면 기준, 기초·지하 제외)`});}
  if(typeof XU!=='undefined')out.push({c:'ok',t:`CAD·3D 내보내기 단위: ${XU>1?'mm':'m'}`});
  if(board.panels.includes('syn')){const I=synInfo();if(I){const ok=new Set([fmtPct(I.h4,I.tot),...I.A.map(a=>fmtPct(a,I.tot))]);const bad=[];synText(I).forEach(s=>(s.replace(/경사\s*[<≥]?\s*\d+(?:~\d+)?%(?:\s*(?:이상|미만))?/g,'').match(/\d+(?:\.\d)?%/g)||[]).forEach(v=>{if(!ok.has(v))bad.push(v);}));
   out.push(bad.length?{c:'bad',t:'분석 종합 문장 수치 불일치: '+bad.join(', ')}:{c:'ok',t:'분석 종합: 문장 수치 = 범례 수치'});}}
@@ -2309,6 +2442,17 @@ function bookCover(dpi,meta){const W=420,H=297,k=dpi/25.4,mm=v=>v*k;const cv=doc
  c.fillStyle='#16181d';c.fillRect(mm(16),mm(250),mm(160),Math.max(1,mm(0.4)));c.font=F(600,5);c.fillText(board.name||'이름 · 학번',mm(16),mm(260));
  c.font=F(400,4.2);c.fillStyle='#5f6672';c.fillText(board.studio||'스튜디오 · 과목',mm(16),mm(267));const d=new Date();c.fillText(`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`,mm(16),mm(274));
  c.font=F(400,3.2,true);c.fillStyle='#8a9099';c.fillText(`1 / ${meta.n}`,mm(W-16-12),mm(H-12));return cv;}
+function bookCrit(dpi,meta){const W=420,H=297,k=dpi/25.4,mm=v=>v*k;const cv=document.createElement('canvas');cv.width=Math.round(W*k);cv.height=Math.round(H*k);const c=cv.getContext('2d');
+ c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);const F=(w,sz,mono)=>`${w} ${mm(sz)}px ${mono?'"IBM Plex Mono",monospace':'"IBM Plex Sans KR",sans-serif'}`;
+ c.fillStyle='#5f6672';c.font=F(400,4.2,true);c.fillText(`WEEK ${meta.week} · ${meta.i} / ${meta.n}`,mm(16),mm(24));
+ c.fillStyle='#16181d';c.font=F(300,11);c.fillText('지난 크리틱과 반영',mm(16),mm(44));c.fillRect(mm(16),mm(50),mm(W-32),Math.max(1,mm(0.4)));
+ const L=critMine().slice(0,7);const col={todo:'#0f62fe',done:'#1f8a4c',hold:'#8a9099'};let y=66;
+ L.forEach(it=>{c.fillStyle='#5f6672';c.font=F(500,4,true);c.fillText(`${it.d||''}  ${it.who||''}`,mm(16),mm(y));
+  c.fillStyle=col[it.st||'todo'];c.font=F(600,4.2);c.textAlign='right';c.fillText(CRST[it.st||'todo'],mm(W-16),mm(y));c.textAlign='left';
+  c.fillStyle='#16181d';c.font=F(400,5.6);const tl=wrapText(c,it.t,mm(W-40)).slice(0,2);tl.forEach((t2,j)=>c.fillText(t2,mm(16),mm(y+8+j*7.5)));let yy=y+8+tl.length*7.5;
+  if(it.how){c.fillStyle='#5f6672';c.font=F(400,4.6);wrapText(c,'→ '+it.how,mm(W-40)).slice(0,1).forEach(t2=>c.fillText(t2,mm(16),mm(yy)));yy+=7;}
+  c.fillStyle='#e3e5e9';c.fillRect(mm(16),mm(yy-2),mm(W-32),Math.max(1,mm(0.25)));y=yy+7;});
+ c.font=F(400,3.4);c.fillStyle='#8a9099';c.fillText('부지랩 크리틱 기록에서 최근 7개를 넣었습니다.',mm(16),mm(H-12));return cv;}
 function bookQs(dpi,meta){const W=420,H=297,k=dpi/25.4,mm=v=>v*k;const cv=document.createElement('canvas');cv.width=Math.round(W*k);cv.height=Math.round(H*k);const c=cv.getContext('2d');
  c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);const F=(w,sz,mono)=>`${w} ${mm(sz)}px ${mono?'"IBM Plex Mono",monospace':'"IBM Plex Sans KR",sans-serif'}`;
  c.fillStyle='#5f6672';c.font=F(400,4.2,true);c.fillText(`WEEK ${meta.week} · ${meta.i} / ${meta.n}`,mm(16),mm(24));
@@ -2320,10 +2464,10 @@ function bookQs(dpi,meta){const W=420,H=297,k=dpi/25.4,mm=v=>v*k;const cv=docume
 async function buildBook(dpi){const week=board.week||1,title=board.title||'크리틱';const D=[420,297];dpi=capDpi(420,297,dpi);
  const spec=[['cover'],['p',['diag','sun','slope'],'대지는 어떤가',false],['p',['m3d'],'얼마나 지을 수 있나',true]];
  if(slots.some(Boolean))spec.push(['p',['cmp'],'어느 안으로 갈까',false]);
- spec.push(['p',proc.length?['proc','sec']:['axo','sec'],proc.length?'어떻게 여기까지 왔나':'매스와 단면',false]);if(board.cqBook!==false)spec.push(['cq']);spec.push(['qs']);
+ spec.push(['p',proc.length?['proc','sec']:['axo','sec'],proc.length?'어떻게 여기까지 왔나':'매스와 단면',false]);if(critMine().length)spec.push(['crit']);if(board.cqBook!==false)spec.push(['cq']);spec.push(['qs']);
  const n=spec.length,meta={week,title,n};const pages=[];
  for(let i=0;i<n;i++){const sp=spec[i];let cv;
-  if(sp[0]==='cover')cv=bookCover(dpi,meta);else if(sp[0]==='qs')cv=bookQs(dpi,{...meta,i:i+1});else if(sp[0]==='cq')cv=bookCQ(dpi,{...meta,i:i+1});
+  if(sp[0]==='cover')cv=bookCover(dpi,meta);else if(sp[0]==='qs')cv=bookQs(dpi,{...meta,i:i+1});else if(sp[0]==='cq')cv=bookCQ(dpi,{...meta,i:i+1});else if(sp[0]==='crit')cv=bookCrit(dpi,{...meta,i:i+1});
   else cv=renderBoard(dpi,false,{dim:D,panels:sp[1],title:sp[2],noSide:!sp[3],ks:0.8,label:'A3 크리틱 북',kicker:`WEEK ${week} · ${i+1} / ${n}`}).cv;
   pages.push({cv,W:D[0],H:D[1]});await new Promise(r=>setTimeout(r,0));}
  return pages;}
@@ -2856,12 +3000,28 @@ async function offer(name,data){if(/board|보드|bujilab_board|\.pdf$/i.test(nam
  const blob=data instanceof Blob?data:new Blob([data],{type:'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);toast(`${name} 파일을 내려받았습니다.`);}
 const stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}`;};
 // --- project file
-function projectJSON(){return JSON.stringify({app:'bujilab',format:1,saved:new Date().toISOString(),state:JSON.parse(snap()),alts:slots.map(s=>s&&{state:s.state,M:s.M,pk:s.pk,env:s.env,img:s.img}),vers:VERS.filter(v=>v.sid===curSid())},null,1);}
+function projectJSON(){return JSON.stringify({app:'bujilab',format:1,saved:new Date().toISOString(),state:JSON.parse(snap()),alts:slots.map(s=>s&&{state:s.state,M:s.M,pk:s.pk,env:s.env,cf:s.cf,memo:s.memo||'',img:s.img}),crits:CRITS.filter(c=>c.sid===curSid()),vers:VERS.filter(v=>v.sid===curSid())},null,1);}
 function loadAlts(A){if(!Array.isArray(A))return;A.slice(0,3).forEach((a,i)=>{if(!a){slots[i]=null;return;}const s={...a,cv:null};slots[i]=s;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);s.cv=c;};im.src=a.img;});renderSlots();}
 // ---------- 버전 스냅샷: 이름 붙여 저장하고 되돌리기(대지 정보는 빼고 저장해 가볍게) ----------
 const VK='bujilab.vers.v1';let VERS=[];try{VERS=JSON.parse(localStorage.getItem(VK)||'[]');}catch(e){VERS=[];}
 function versSave(){try{localStorage.setItem(VK,JSON.stringify(VERS));return true;}catch(e){toast('브라우저 저장 공간이 부족합니다. 오래된 버전을 지우거나 "저장"으로 파일에 보관하세요.');return false;}}
 const curSid=()=>SITE?SITE.id:'demo';
+// ---------- 크리틱 기록: 날짜·누구·코멘트·반영 여부 (대지별) ----------
+const CRK='bujilab.crit.v1';let CRITS=[];try{CRITS=JSON.parse(localStorage.getItem(CRK)||'[]');}catch(e){CRITS=[];}
+const CRST={todo:'반영 전',done:'반영함',hold:'보류'};
+function critSave(){try{localStorage.setItem(CRK,JSON.stringify(CRITS));}catch(e){toast('브라우저 저장 공간이 부족합니다. "저장"으로 파일에 보관하세요.');}}
+const critMine=()=>CRITS.filter(c=>c.sid===curSid()).sort((a,b)=>(b.d||'').localeCompare(a.d||'')||b.id-a.id);
+function renderCrits(){const ul=$('#crList');if(!ul)return;ul.innerHTML='';critMine().forEach(c=>{const li=document.createElement('li');li.className=c.st||'todo';
+  li.innerHTML=`<div class="crh"><b>${esc(c.d||'')}</b><span>${esc(c.who||'')}</span><button class="btn sm" type="button" data-a="del">지우기</button></div><div class="crt">${esc(c.t)}</div>
+  <div class="seg" role="group" aria-label="반영 여부">${Object.entries(CRST).map(([k,v])=>`<button type="button" data-s="${k}" class="${(c.st||'todo')===k?'on':''}">${v}</button>`).join('')}</div>
+  <input placeholder="어떻게 반영했나 / 왜 보류했나" value="${esc(c.how||'')}" aria-label="반영 내용">`;
+  li.querySelector('[data-a=del]').onclick=()=>{CRITS=CRITS.filter(x=>x!==c);critSave();renderCrits();};
+  li.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{c.st=b.dataset.s;critSave();renderCrits();});
+  li.querySelector('input').onchange=e=>{c.how=e.target.value.trim();critSave();};ul.append(li);});}
+$('#crD').value=new Date(Date.now()+9*36e5).toISOString().slice(0,10);
+$('#crAdd').onclick=()=>{const t=$('#crT').value.trim();if(!t){$('#crT').focus();toast('받은 코멘트를 적어 주세요.');return;}
+ CRITS.push({id:Date.now(),sid:curSid(),d:$('#crD').value,who:$('#crWho').value.trim(),t,st:'todo',how:''});critSave();$('#crT').value='';renderCrits();toast('크리틱 기록을 추가했습니다. 반영하면 "반영함"을 눌러 두세요.');};
+renderCrits();
 function verAdd(){const o=JSON.parse(snap());delete o.site;const M=lastM||metrics();const n=VERS.filter(v=>v.sid===curSid()).length+1;const nm=$('#verName').value.trim()||`버전 ${n}`;
  VERS.unshift({id:Date.now(),nm,t:new Date().toISOString(),sid:curSid(),st:JSON.stringify(o),sum:`연면적 ${f1(M.fa)}㎡, 건폐율 ${M.bcr.toFixed(1)}%, 최고 ${Math.max(0,...masses.map(m=>m.floors))}층`});
  if(VERS.length>40)VERS.length=40;versSave();$('#verName').value='';verRender();toast(`"${nm}" 버전으로 저장했습니다.`);}
@@ -2876,7 +3036,7 @@ $('#verPop').addEventListener('toggle',()=>{if($('#verPop').open){verRender();se
 $('#saveP').onclick=()=>offer(`bujilab_project_${stamp()}.json`,projectJSON());
 $('#openP').onclick=()=>$('#fileP').click();
 $('#fileP').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result);if(o.app!=='bujilab'||!o.state||!o.state.plot)throw new Error('형식');
-  restore(JSON.stringify(o.state));commit();loadAlts(o.alts);if(Array.isArray(o.vers)){const ids=new Set(VERS.map(v=>v.id));o.vers.forEach(v=>{if(v&&v.id&&!ids.has(v.id))VERS.push(v);});VERS.sort((a,b)=>b.id-a.id);versSave();}toast(`${f.name} 프로젝트를 열었습니다.`+(o.alts&&o.alts.some(Boolean)?' (대안 포함)':''));}catch(err){toast('부지랩 프로젝트 파일이 아닙니다. 저장 버튼으로 만든 .json 파일을 선택하세요.');}e.target.value='';};rd.readAsText(f);};
+  restore(JSON.stringify(o.state));commit();loadAlts(o.alts);if(Array.isArray(o.crits)){const ids=new Set(CRITS.map(c=>c.id));o.crits.forEach(c=>{if(c&&c.id&&!ids.has(c.id))CRITS.push(c);});critSave();renderCrits();}if(Array.isArray(o.vers)){const ids=new Set(VERS.map(v=>v.id));o.vers.forEach(v=>{if(v&&v.id&&!ids.has(v.id))VERS.push(v);});VERS.sort((a,b)=>b.id-a.id);versSave();}toast(`${f.name} 프로젝트를 열었습니다.`+(o.alts&&o.alts.some(Boolean)?' (대안 포함)':''));}catch(err){toast('부지랩 프로젝트 파일이 아닙니다. 저장 버튼으로 만든 .json 파일을 선택하세요.');}e.target.value='';};rd.readAsText(f);};
 // --- geometry for export
 function massBoxes(){const out=[];masses.forEach(m=>{const gs=groundStats(m),lv=gs.avg+m.lev;localParts(m).forEach((p,i)=>{const poly=[[p.x0,p.z0],[p.x1,p.z0],[p.x1,p.z1],[p.x0,p.z1]].map(q=>toWorld(m,q[0],q[1]));
   out.push({name:`${m.name.replace(/\s/g,'')}_${i+1}`,mass:m.name,poly,y0:p.f0===0?Math.min(gs.min,lv):lv+p.f0*FH,y1:lv+p.f1*FH});});});return out;}
