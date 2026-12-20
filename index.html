@@ -206,6 +206,7 @@ html[data-plan=free] .gated::after{content:'';display:inline-block;width:11px;he
 .pcprev{background:var(--surface);border:1px solid var(--line);border-radius:2px;overflow:hidden}
 #pcv{display:block;width:100%;height:440px}
 .exp{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.xpu{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12.5px;color:var(--ink2);flex-wrap:wrap}.xpu small{color:var(--mut)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(12px);background:var(--ink);color:var(--on-ink);padding:9px 14px;border-radius:2px;opacity:0;transition:opacity 200ms ease,transform 300ms var(--ease-out);pointer-events:none;z-index:9;font-size:12.5px;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%)}
 kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:2px;padding:0 4px;background:var(--bg)}
@@ -652,6 +653,7 @@ html.thm-anim,html.thm-anim *{transition:background-color 200ms ease,border-colo
  </div>
  <div class="sec">
   <h3>내보내기</h3>
+  <div class="xpu"><span id="xpUl">CAD·3D 단위</span><div class="seg" id="xpU" role="group" aria-labelledby="xpUl"><button type="button" data-u="1">m</button><button type="button" data-u="1000">mm</button></div><small>학교 캐드 도면이 mm면 mm</small></div>
   <div class="exp">
    <button class="btn" data-xp="png">현재 화면 PNG</button>
    <button class="btn" data-xp="svg">분석도 SVG (일러스트용)</button>
@@ -665,7 +667,7 @@ html.thm-anim,html.thm-anim *{transition:background-color 200ms ease,border-colo
    <button class="btn" data-xp="kml" title="구글어스에서 대지·매스·주변 건물을 실제 위치에 띄움(실제 주소에서만)">구글어스 KML</button>
    <button class="btn pri" id="packB" title="분석도·시트·배치도·다이어그램 뷰·과정도·표·CAD를 각각 파일로 묶음" style="grid-column:1/-1">출력 묶음 ZIP (모든 도면·표 따로)</button>
   </div>
-  <p class="note" style="margin-top:8px">DXF는 AutoCAD·Rhino·SketchUp Pro, OBJ는 Rhino·Blender 등에서 열 수 있습니다. 단위는 m이고, STL만 고른 축척의 mm입니다. 렌더는 내보낸 파일로 이어서 작업하세요.</p>
+  <p class="note" style="margin-top:8px">DXF는 AutoCAD·Rhino·SketchUp Pro, OBJ는 Rhino·Blender 등에서 열 수 있습니다. 단위는 위에서 고른 m 또는 mm이고, STL만 고른 축척의 mm입니다. 렌더는 내보낸 파일로 이어서 작업하세요.</p>
  </div>
 </aside>
 </main>
@@ -2790,12 +2792,15 @@ function boxFaces0(b){const n=b.poly.length,B=b.poly.map(q=>[q[0],b.y0,q[1]]),T=
 function terrainQuads(...a){return terrainQuads0(...a).map(f=>f.slice().reverse());}
 function terrainQuads0(ext=60,st=2){const q=[];const cp=cropPoly();if(cp)ext=Math.max(ext,CROP.size/2+st);for(let x=-ext;x<ext;x+=st)for(let z=-ext;z<ext;z+=st){if(cp&&!pip(x+st/2,z+st/2,cp))continue;const P=[[x,z],[x+st,z],[x+st,z+st],[x,z+st]].map(p=>[p[0],G(p[0],p[1]),p[1]]);q.push(P);}return q;}
 // --- DXF (R12, meters; DXF X=east, Y=north, Z=up)
-const fx=v=>(Math.abs(v)<1e-9?0:+v).toFixed(4);
-function dxfDoc(layers,ents){const L=['0','SECTION','2','HEADER','9','$ACADVER','1','AC1009','9','$INSUNITS','70','6','0','ENDSEC','0','SECTION','2','TABLES','0','TABLE','2','LAYER','70',String(layers.length)];
+let XU=1;try{XU=+(localStorage.getItem('bujilab.xu')||1)===1000?1000:1;}catch(e){}// 내보내기 단위: 1=m, 1000=mm
+const fx=v=>{const x=(Math.abs(v)<1e-9?0:+v)*XU;return x.toFixed(XU>1?1:4);};
+const dxEsc=t=>String(t).replace(/[^\x20-\x7e]/g,ch=>'\\U+'+ch.codePointAt(0).toString(16).toUpperCase().padStart(4,'0'));// R12 DXF에서 한글이 깨지지 않게
+function xpuSync(){$$('#xpU button').forEach(b=>b.classList.toggle('on',+b.dataset.u===XU));}
+function dxfDoc(layers,ents){const L=['0','SECTION','2','HEADER','9','$ACADVER','1','AC1009','9','$INSUNITS','70',XU>1?'4':'6','0','ENDSEC','0','SECTION','2','TABLES','0','TABLE','2','LAYER','70',String(layers.length)];
  layers.forEach(([n,c])=>L.push('0','LAYER','2',n,'70','0','62',String(c),'6','CONTINUOUS'));L.push('0','ENDTAB','0','ENDSEC','0','SECTION','2','ENTITIES',...ents,'0','ENDSEC','0','EOF');return L.join('\r\n')+'\r\n';}
 function dPoly(ly,pts,closed=true,z=0){const o=['0','POLYLINE','8',ly,'66','1','10','0','20','0','30',fx(z),'70',closed?'1':'0'];pts.forEach(p=>o.push('0','VERTEX','8',ly,'10',fx(p[0]),'20',fx(-p[1]),'30',fx(z)));o.push('0','SEQEND','8',ly);return o;}
 function dLine(ly,a,b,z=0){return['0','LINE','8',ly,'10',fx(a[0]),'20',fx(-a[1]),'30',fx(z),'11',fx(b[0]),'21',fx(-b[1]),'31',fx(z)];}
-function dText(ly,p,h,s){return['0','TEXT','8',ly,'10',fx(p[0]),'20',fx(-p[1]),'30','0','40',fx(h),'1',s];}
+function dText(ly,p,h,s,al){const o=['0','TEXT','8',ly,'10',fx(p[0]),'20',fx(-p[1]),'30','0','40',fx(h),'1',dxEsc(s)];if(al)o.push('72','1','11',fx(p[0]),'21',fx(-p[1]),'31','0');return o;}
 function d3f(ly,P){const Q=P.length===3?[P[0],P[1],P[2],P[2]]:P;const o=['0','3DFACE','8',ly];Q.forEach((p,i)=>o.push(String(10+i),fx(p[0]),String(20+i),fx(-p[2]),String(30+i),fx(p[1])));return o;}
 function sitePlanDXF(){const E=[];const eff=effPlot();
  E.push(...dPoly('PLOT',plot));if(Math.abs(polyArea(eff)-polyArea(plot))>0.01)E.push(...dPoly('SETBACK',eff));
@@ -2804,13 +2809,19 @@ function sitePlanDXF(){const E=[];const eff=effPlot();
  roadPolys().forEach(q=>E.push(...dPoly('ROAD',q)));
  CTXP.forEach(c=>E.push(...dPoly('CONTEXT',c.poly)));
  CONT.forEach(s=>E.push(...dLine('CONTOUR',s.a,s.b,s.lv)));
- const bb=bbox(plot);E.push(...dText('TEXT',[bb.x0,bb.z1+3],1,`BUJILAB SITE PLAN  AREA ${polyArea(eff).toFixed(2)} m2  NORTH = +Y`));
- return dxfDoc([['PLOT',5],['SETBACK',1],['MASS',4],['LANDSCAPE',3],['ROAD',8],['CONTEXT',9],['CONTOUR',8],['TEXT',7]],E);}
+ if(SITE&&SITE.lots)SITE.lots.forEach(l=>{if(!l.poly||l.poly.length<3)return;E.push(...dPoly('LOT',l.poly));const c=ringC(l.poly);const j=String(l.j||'').trim();if(j&&Math.abs(polyArea(l.poly))>25)E.push(...dText('LOT_TEXT',c,0.9,j,1));});
+ if(SITE&&SITE.zones)SITE.zones.forEach(z=>{if(!z.poly||z.poly.length<3)return;E.push(...dPoly('ZONE',z.poly));});
+ if(SITE&&SITE.zones){const seen=new Set();SITE.zones.forEach(z=>{if(!z.n||seen.has(z.n))return;seen.add(z.n);let c=ringC(z.poly);if(Math.hypot(c[0],c[1])>90){const q=z.poly.slice().sort((a,b)=>Math.hypot(a[0],a[1])-Math.hypot(b[0],b[1]))[0];c=[q[0]*0.8,q[1]*0.8];}E.push(...dText('ZONE_TEXT',c,2.2,z.n,1));});}
+ // 방위표: 대지 오른쪽 위, 북쪽 = DXF +Y
+ const ab=bbox([...plot,...CTXP.flatMap(c=>c.poly||[])]),ax=Math.min(ab.x1,90)-6,az=Math.max(ab.z0,-90)+8,R0=4;
+ E.push(...dPoly('NORTH',[[ax,az-R0],[ax+R0*0.55,az+R0*0.75],[ax,az+R0*0.35],[ax-R0*0.55,az+R0*0.75]]));E.push(...dPoly('NORTH',Array.from({length:24},(_,i)=>[ax+Math.cos(i/24*Math.PI*2)*R0*1.2,az+Math.sin(i/24*Math.PI*2)*R0*1.2])));E.push(...dText('NORTH',[ax,az-R0*1.6],2,'N',1));
+ const bb=bbox(plot);E.push(...dText('TEXT',[bb.x0,bb.z1+3],1,`BUJILAB SITE PLAN  ${(SITE&&SITE.addr)||''}  대지면적 ${polyArea(eff).toFixed(2)} m2  단위 ${XU>1?'mm':'m'}`));
+ return dxfDoc([['PLOT',5],['SETBACK',1],['MASS',4],['LANDSCAPE',3],['ROAD',8],['CONTEXT',9],['CONTOUR',8],['LOT',252],['LOT_TEXT',8],['ZONE',6],['ZONE_TEXT',6],['NORTH',7],['TEXT',7]],E);}
 function model3DDXF(){const E=[];massBoxes().forEach(b=>boxFaces(b).forEach(f=>E.push(...d3f('MASS',f))));ctxBoxes().forEach(b=>boxFaces(b).forEach(f=>E.push(...d3f('CONTEXT',f))));farBoxes().forEach(b=>boxFaces(b).forEach(f=>E.push(...d3f('CONTEXT_FAR',f))));
  terrainQuads().forEach(q=>E.push(...d3f('TERRAIN',q)));
  E.push(...dPoly('PLOT',plot,true,0));return dxfDoc([['MASS',4],['CONTEXT',9],['CONTEXT_FAR',8],['TERRAIN',8],['PLOT',5]],E);}
 // --- OBJ (Y-up, meters)
-function modelOBJ(){const L=['# BUJILAB export · units: meters · Y-up','# objects: masses, context, terrain'];let vi=1;
+function modelOBJ(){const L=[`# BUJILAB export · units: ${XU>1?'millimeters':'meters'} · Y-up`,'# objects: masses, context, terrain'];let vi=1;
  const add=(name,faces)=>{L.push('o '+name);faces.forEach(f=>{f.forEach(p=>L.push(`v ${fx(p[0])} ${fx(p[1])} ${fx(p[2])}`));L.push('f '+f.map((_,k)=>vi+k).join(' '));vi+=f.length;});};
  massBoxes().forEach(b=>add('mass_'+b.name,boxFaces(b)));ctxBoxes().forEach(b=>add(b.name,boxFaces(b)));farBoxes().forEach(b=>add(b.name,boxFaces(b)));add('terrain',terrainQuads());if(cropPoly())L.splice(2,0,`# crop: ${CROP.shape} ${CROP.size}m rot ${CROP.rot}`);const rf=refOBJ(vi);L.push(...rf.lines);return L.join('\n')+'\n';}
 // --- STL (3D 프린트: mm, Z-up, 닫힌 솔리드 여러 개)
@@ -2913,20 +2924,29 @@ function xpObjects(){const L=[];massBoxes().forEach(b=>L.push({ly:'MASS',name:'m
  if(typeof elevG!=='undefined'&&elevG){const m=elevG.children.find(o=>o.isMesh);if(m){const a=m.geometry.attributes.position.array,f=[];for(let i=0;i<a.length;i+=9)f.push([[a[i],a[i+1],a[i+2]],[a[i+3],a[i+4],a[i+5]],[a[i+6],a[i+7],a[i+8]]]);L.push({ly:'ELEVATED_ROAD',name:'elevated',faces:f});}}
  L.push({ly:'TERRAIN',name:'terrain',faces:terrainQuads()});return L;}
 const XCOL={MASS:[47,91,211],CONTEXT:[150,155,162],CONTEXT_FAR:[190,193,198],ELEVATED_ROAD:[120,124,130],TERRAIN:[170,160,140],PLOT:[200,55,45],CONTOUR:[140,130,110]};
-async function make3DM(){await loadScript(R3DM);const r=await window.rhino3dm();const doc=new r.File3dm();try{doc.settings().modelUnitSystem=r.UnitSystem.Meters;}catch(e){}
+async function make3DM(){await loadScript(R3DM);const r=await window.rhino3dm();const doc=new r.File3dm();try{doc.settings().modelUnitSystem=XU>1?r.UnitSystem.Millimeters:r.UnitSystem.Meters;}catch(e){}
  const LI={};const layer=n=>{if(LI[n]!=null)return LI[n];const l=new r.Layer();l.name=n;const c=XCOL[n]||[120,120,120];l.color={r:c[0],g:c[1],b:c[2],a:255};return LI[n]=doc.layers().add(l);};
- const Z=p=>[p[0],-p[2],p[1]];// 부지랩(Y-up, z=남) → 라이노(Z-up, y=북)
- xpObjects().forEach(o=>{const m=new r.Mesh();const V=m.vertices(),Fc=m.faces();o.faces.forEach(f=>{const b=V.count;f.forEach(p=>V.add(...Z(p)));if(f.length===4)Fc.addQuadFace(b,b+1,b+2,b+3);else for(let k=1;k<f.length-1;k++)Fc.addTriFace(b,b+k,b+k+1);});
+ const Z=p=>[p[0]*XU,-p[2]*XU,p[1]*XU];// 부지랩(Y-up, z=남) → 라이노(Z-up, y=북)
+ // 매스·주변 건물: 바닥 윤곽을 반시계로 맞춰 위로 돌출한 닫힌 솔리드
+ const solid=(b,ly,name,props)=>{let P=b.poly.map(q=>[q[0]*XU,-q[1]*XU]);let A=0;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length];A+=a[0]*c[1]-c[0]*a[1];}if(A<0)P=P.slice().reverse();
+  const pl=new r.Polyline(0);P.forEach(q=>pl.add(q[0],q[1],b.y0*XU));pl.add(P[0][0],P[0][1],b.y0*XU);let g=null;try{g=r.Extrusion.create(pl.toNurbsCurve(),(b.y1-b.y0)*XU,true);}catch(e){}if(!g||!g.isValid)return false;
+  const at=new r.ObjectAttributes();at.layerIndex=layer(ly);at.name=name;Object.entries(props||{}).forEach(([k,v])=>{if(v!==''&&v!=null)try{at.setUserString(k,String(v));}catch(e){}});doc.objects().add(g,at);return true;};
+ const done=new Set();
+ massBoxes().forEach(b=>{const m=masses.find(x=>x.name===b.mass);if(solid(b,'MASS',`${b.mass} (${m?m.floors:''}층)`,{type:'계획 매스',floors:m&&m.floors,height_m:(b.y1-b.y0).toFixed(2)}))done.add('mass_'+b.name);});
+ const CK=CTXP.filter(c=>cropKeep(c));ctxBoxes().forEach((b,i)=>{const c=CK[i]||{};const fl=c.fl||Math.max(1,Math.round((c.h||0)/FH));const use=(c.br&&c.br.u)||(c.u!=null&&BUSE[c.u]?BUSE[c.u][0]:'');
+  const nm=[c.nm||'주변 건물',fl+'층',use].filter(Boolean).join(' · ');if(solid(b,'CONTEXT',nm,{floors:fl,height_m:(c.h||0).toFixed(1),use,structure:c.br&&c.br.s,approval_year:c.yr,name:c.nm}))done.add(b.name);});
+ farBoxes().forEach(b=>{if(solid(b,'CONTEXT_FAR',b.name,{}))done.add(b.name);});
+ xpObjects().filter(o=>!done.has(o.name)).forEach(o=>{const m=new r.Mesh();const V=m.vertices(),Fc=m.faces();o.faces.forEach(f=>{const b=V.count;f.forEach(p=>V.add(...Z(p)));if(f.length===4)Fc.addQuadFace(b,b+1,b+2,b+3);else for(let k=1;k<f.length-1;k++)Fc.addTriFace(b,b+k,b+k+1);});
   try{m.normals().computeNormals();m.compact();}catch(e){}const at=new r.ObjectAttributes();at.layerIndex=layer(o.ly);at.name=o.name;doc.objects().add(m,at);});
- {const pl=new r.Polyline(0);plot.forEach(q=>pl.add(q[0],-q[1],G(q[0],q[1])+0.05));pl.add(plot[0][0],-plot[0][1],G(plot[0][0],plot[0][1])+0.05);const at=new r.ObjectAttributes();at.layerIndex=layer('PLOT');at.name='plot';doc.objects().add(pl.toNurbsCurve(),at);}
- const at=new r.ObjectAttributes();at.layerIndex=layer('CONTOUR');CONT.forEach(sg=>{const lc=new r.LineCurve([sg.a[0],-sg.a[1],sg.lv],[sg.b[0],-sg.b[1],sg.lv]);doc.objects().add(lc,at);});
+ {const pl=new r.Polyline(0);plot.forEach(q=>pl.add(q[0]*XU,-q[1]*XU,(G(q[0],q[1])+0.05)*XU));pl.add(plot[0][0]*XU,-plot[0][1]*XU,(G(plot[0][0],plot[0][1])+0.05)*XU);const at=new r.ObjectAttributes();at.layerIndex=layer('PLOT');at.name='plot';doc.objects().add(pl.toNurbsCurve(),at);}
+ const at=new r.ObjectAttributes();at.layerIndex=layer('CONTOUR');CONT.forEach(sg=>{const lc=new r.LineCurve([sg.a[0]*XU,-sg.a[1]*XU,sg.lv*XU],[sg.b[0]*XU,-sg.b[1]*XU,sg.lv*XU]);doc.objects().add(lc,at);});
  return new Blob([doc.toByteArray()],{type:'application/octet-stream'});}
 function makeDAE(){const O=xpObjects();const esc2=t=>String(t).replace(/[<>&"]/g,'_');let geo='',nodes='',mats='',effs='';const used=new Set();
- O.forEach((o,i)=>{const P=[],T=[];o.faces.forEach(f=>{const b=P.length/3;f.forEach(p=>P.push(+p[0].toFixed(3),+p[1].toFixed(3),+p[2].toFixed(3)));for(let k=1;k<f.length-1;k++)T.push(b,b+k,b+k+1);});if(!T.length)return;used.add(o.ly);const id='g'+i;
+ O.forEach((o,i)=>{const P=[],T=[];o.faces.forEach(f=>{const b=P.length/3;f.forEach(p=>P.push(+(p[0]*XU).toFixed(XU>1?1:3),+(p[1]*XU).toFixed(XU>1?1:3),+(p[2]*XU).toFixed(XU>1?1:3)));for(let k=1;k<f.length-1;k++)T.push(b,b+k,b+k+1);});if(!T.length)return;used.add(o.ly);const id='g'+i;
   geo+=`<geometry id="${id}" name="${esc2(o.name)}"><mesh><source id="${id}-p"><float_array id="${id}-pa" count="${P.length}">${P.join(' ')}</float_array><technique_common><accessor source="#${id}-pa" count="${P.length/3}" stride="3"><param name="X" type="float"/><param name="Y" type="float"/><param name="Z" type="float"/></accessor></technique_common></source><vertices id="${id}-v"><input semantic="POSITION" source="#${id}-p"/></vertices><triangles material="m_${o.ly}" count="${T.length/3}"><input semantic="VERTEX" source="#${id}-v" offset="0"/><p>${T.join(' ')}</p></triangles></mesh></geometry>`;
   nodes+=`<node id="n${i}" name="${esc2(o.name)}"><instance_geometry url="#${id}"><bind_material><technique_common><instance_material symbol="m_${o.ly}" target="#mat_${o.ly}"/></technique_common></bind_material></instance_geometry></node>`;});
  used.forEach(ly=>{const c=(XCOL[ly]||[200,200,200]).map(v=>(v/255).toFixed(3)).join(' ');effs+=`<effect id="e_${ly}"><profile_COMMON><technique sid="c"><lambert><diffuse><color>${c} 1</color></diffuse></lambert></technique></profile_COMMON></effect>`;mats+=`<material id="mat_${ly}" name="${ly}"><instance_effect url="#e_${ly}"/></material>`;});
- return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><contributor><authoring_tool>BUJILAB</authoring_tool></contributor><unit name="meter" meter="1"/><up_axis>Y_UP</up_axis></asset><library_effects>${effs}</library_effects><library_materials>${mats}</library_materials><library_geometries>${geo}</library_geometries><library_visual_scenes><visual_scene id="s" name="bujilab">${nodes}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#s"/></scene></COLLADA>\n`;}
+ return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><contributor><authoring_tool>BUJILAB</authoring_tool></contributor><unit name="${XU>1?'millimeter':'meter'}" meter="${XU>1?0.001:1}"/><up_axis>Y_UP</up_axis></asset><library_effects>${effs}</library_effects><library_materials>${mats}</library_materials><library_geometries>${geo}</library_geometries><library_visual_scenes><visual_scene id="s" name="bujilab">${nodes}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#s"/></scene></COLLADA>\n`;}
 function contourDXF(){const E=[];CONT.forEach(sg=>E.push(...dLine(Math.round(sg.lv)%5===0?'CONTOUR_MAJOR':'CONTOUR_MINOR',sg.a,sg.b,sg.lv)));E.push(...dPoly('PLOT',plot,true,0));
  return dxfDoc([['CONTOUR_MAJOR',30],['CONTOUR_MINOR',8],['PLOT',5]],E);}
 function makeKML(){if(!SITE||!SITE.origin)return null;const[lon0,lat0]=SITE.origin,kx=111320*Math.cos(lat0*Math.PI/180),kz=110574;const ll=q=>`${(lon0+q[0]/kx).toFixed(7)},${(lat0-q[1]/kz).toFixed(7)}`;const esc2=t=>String(t).replace(/[<>&]/g,'_');
@@ -3141,6 +3161,7 @@ function buildFar(){drop(farG);farG=null;if(!FAR||!FAR.ctx.length){if(cam.far<10
  const vm=curPane==='vmodel';const fx=[flatG(FAR.greens||[],vm&&MS.green!=null?MS.green:0xd3dfd2,0.02),flatG(FAR.waters||[],vm&&MS.gW?new THREE.Color(MS.gW).getHex():0xb9cfdc,0.03),flatG(FAR.roads||[],vm&&MS.road!=null?MS.road:0xc9ccd1,0.04)].filter(Boolean);
  farG=new THREE.Group();farG.add(gm,m,new THREE.LineSegments(lg,EDGE),...fx);farG.visible=$('#ctxT').checked;S.add(farG);cam.far=Math.max(cam.far,3000);cam.updateProjectionMatrix();ctr.maxDistance=Math.max(ctr.maxDistance||0,FAR.R*3.2);}
 function farBoxes(){return FAR?FAR.ctx.filter(c=>cropKeep(c)).map((c,i)=>{const g=c.poly.map(q=>G(q[0],q[1]));return{name:'far_'+(i+1),poly:c.poly,y0:Math.min(...g),y1:g.reduce((a,b)=>a+b)/g.length+c.h};}):[];}
+$('#xpU').onclick=e=>{const b=e.target.closest('button');if(!b)return;XU=+b.dataset.u;try{localStorage.setItem('bujilab.xu',XU);}catch(_){}xpuSync();toast(`CAD·3D 파일을 ${XU>1?'mm':'m'} 단위로 내보냅니다.`);};xpuSync();
 $('#farSel').onchange=e=>{$('#mvFar').value=e.target.value;loadFar(+e.target.value);};
 $('#mvFar').onchange=async e=>{const v=+e.target.value;$('#farSel').value=v;await loadFar(v);if(CROP.shape){CROP.size=v?Math.min(500,v*2-10):120;cropSave();}if(curPane==='vmodel'){setMatStyle(mvStyle,true);buildShops();loadShops();}};
 window.__S=()=>S;window.__perf=()=>{R.info.autoReset=false;R.info.reset();renderMain();const r={calls:R.info.render.calls,tris:R.info.render.triangles,geo:R.info.memory.geometries,tex:R.info.memory.textures};R.info.autoReset=true;return r;};window.__far=()=>FAR?{R:FAR.R,n:FAR.ctx.length,polys:FAR.ctx.map(c=>c.poly)}:null;window.__trees=()=>TREES;window.__farMesh=()=>!!(farG&&farG.parent);
